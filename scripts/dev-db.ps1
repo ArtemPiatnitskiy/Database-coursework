@@ -14,7 +14,7 @@ $composeArgs = @('compose', '--project-directory', $databaseRoot, '--env-file', 
 
 if ($Action -eq 'run') {
     if ([string]::IsNullOrWhiteSpace($File)) {
-        throw 'Specify -File database/src/migrations/001_schema.sql (or another SQL file inside database).'
+        throw 'Specify -File database/src/migrations/schema.sql (or another SQL file inside database).'
     }
     $candidate = if ([IO.Path]::IsPathRooted($File)) { $File } else { Join-Path $projectRoot $File }
     $sqlPath = (Resolve-Path -LiteralPath $candidate).ProviderPath

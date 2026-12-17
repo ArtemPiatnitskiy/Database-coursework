@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
             conn.execute("SET TIME ZONE 'UTC'")
             conn.execute("SET search_path TO public")
             conn.execute("SET DateStyle TO 'ISO, YMD'")
-            conn.execute((ROOT / "database/src/migrations/001_schema.sql").read_text(encoding="utf-8-sig"))
+            conn.execute((ROOT / "database/src/migrations/schema.sql").read_text(encoding="utf-8-sig"))
             for directory in ("functions", "queries", "triggers"):
                 for path in sorted((ROOT / "database/src" / directory).glob("*/*.sql")):
                     conn.execute(path.read_text(encoding="utf-8-sig"))

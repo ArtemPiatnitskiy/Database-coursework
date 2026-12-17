@@ -4,6 +4,195 @@
 PostgreSQL хранит данные, выполняет предметные операции и записывает аудит.
 Бэкенд на FastAPI предоставляет HTTP API.
 
+Вход пользователей обеспечивает Keycloak. Для запуска через Docker локальные Python и PostgreSQL не нужны.
+
+[Первый запуск](#first) · [Повторный запуск](#again) · [Проверка и ошибки](#check)
+
+<a id="first"></a>
+
+## Первый запуск
+
+Нужны Git, Docker Desktop или Docker Engine с Compose v2. Команды выполняются из корня репозитория, где находятся `database/` и `backend/`. Для готовой локальной копии пропустите клонирование.
+
+```sh
+git clone --branch dev_admin https://github.com/ArtemPiatnitskiy/Database-coursework.git
+cd Database-coursework
+docker compose version
+```
+
+### 1. Настроить два файла окружения
+
+Скопируйте [database/.env.example](database/.env.example) в `database/.env` и [backend/.env.example](backend/.env.example) в `backend/.env`. Существующие файлы со своими данными сохраните. Ниже приведён согласованный пример для обоих файлов. Замените четыре значения `CHANGE_...` разными случайными паролями. Пароль `CHANGE_DB` должен совпадать во всех трёх местах. Для простоты используйте длинные пароли из букв и цифр. Спецсимволы в логине и пароле в URI требуют кодирования.
+
+**database/.env**
+
+```dotenv
+POSTGRES_USER=db_owner
+POSTGRES_PASSWORD=CHANGE_DB
+POSTGRES_DB=access_control_dev
+POSTGRES_PORT=55433
+PGADMIN_DEFAULT_EMAIL=admin@example.com
+PGADMIN_DEFAULT_PASSWORD=CHANGE_PGADMIN
+PGADMIN_PORT=5050
+```
+
+**backend/.env**
+
+```dotenv
+APP_HOST=127.0.0.1
+APP_PORT=8000
+DATABASE_URL=postgresql://db_owner:CHANGE_DB@127.0.0.1:55433/access_control_dev
+DOCKER_DATABASE_URL=postgresql://db_owner:CHANGE_DB@postgres:5432/access_control_dev
+KEYCLOAK_ADMIN_PASSWORD=CHANGE_ADMIN
+KEYCLOAK_DB_PASSWORD=CHANGE_KEYCLOAK_DB
+```
+
+`DATABASE_URL` используется при запуске Python на компьютере, `DOCKER_DATABASE_URL` — внутри Docker. Оба файла `.env` исключены из Git. В переменных окружения терминала не должно быть конфликтующих значений. На существующем томе замена пароля в файле сама по себе пароль БД не меняет.
+
+### 2. Запустить PostgreSQL проекта
+
+```sh
+docker compose --env-file database/.env -f database/docker-compose.yaml up -d --wait postgres
+```
+
+PostgreSQL создаст базу при первом запуске с пустым томом. Схема проекта загружается отдельно. Для DataGrip и DBeaver используйте `127.0.0.1:55433`, базу `access_control_dev` и учётные данные из `database/.env`. Опционально можно запустить [pgAdmin](http://127.0.0.1:5050) командой `docker compose --env-file database/.env -f database/docker-compose.yaml up -d pgadmin`. В pgAdmin адрес сервера БД — `postgres`, порт `5432`.
+
+### 3. Установить SQL на пустой БД
+
+**Только для новой базы.** Если проект уже установлен, переходите к шагу 4. Автоматического применения миграций при старте контейнера нет. Ниже два способа одной установки. Выберите один.
+
+#### Через DataGrip или DBeaver
+
+1. Выполните целиком [database/src/migrations/schema.sql](database/src/migrations/schema.sql).
+2. До установки триггеров один раз создайте первого сотрудника с глобальной ролью. Сохраните возвращённый `employee_id` для Keycloak.
+
+```sql
+WITH first_employee AS (
+    INSERT INTO employees (full_name)
+    VALUES ('Администратор стенда')
+    RETURNING employee_id
+)
+INSERT INTO admin_assignments (employee_id, admin_role_id, project_id)
+SELECT e.employee_id, r.admin_role_id, NULL
+FROM first_employee e CROSS JOIN admin_roles r
+WHERE r.code = 'superadmin'
+RETURNING employee_id;
+```
+
+3. Выполните SQL-файлы в указанном порядке. Пути в таблице указаны относительно `database/src/`.
+
+| Порядок | Файлы |
+|---|---|
+| 1 | Все `.sql` из подпапок `functions/admins/`, `functions/employees/`, `functions/members/`, `functions/projects/` |
+| 2 | Все `.sql` из `queries/admins/`, `queries/audit/`, `queries/projects/` |
+| 3 | `triggers/admins/check_admin_assignment_project.sql`, `triggers/audit/audit_admin_assignment.sql` |
+| 4 | `views/view1.sql`, `views/view2.sql` |
+| 5 | `functions/01_access_functions.sql`, `functions/02_validation_trigger.sql`, `functions/03_audit.sql`, `functions/04_change_role_permission.sql` |
+| 6 | В `role_requests/` последовательно `helpers.sql`, `requests.sql`, `assignments.sql`, `audit.sql` |
+
+На Windows для отдельного файла доступна команда PowerShell `./scripts/dev-db.ps1 -Action run -File database/src/migrations/schema.sql`. Скрипты удаления и нагрузочные наборы в установку не входят.
+
+#### Через Bash в Linux, macOS или WSL
+
+Блок выполняет тот же порядок через `psql` из контейнера. При ошибке остановитесь и проверьте, какие файлы успели выполниться. Не запускайте весь блок повторно поверх созданной схемы.
+
+```bash
+(
+  set -e
+  run_sql() {
+    docker compose --env-file database/.env -f database/docker-compose.yaml exec -T postgres \
+      sh -c 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+  }
+  run_sql < database/src/migrations/schema.sql
+  run_sql <<'SQL'
+WITH first_employee AS (
+    INSERT INTO employees (full_name)
+    VALUES ('Администратор стенда')
+    RETURNING employee_id
+)
+INSERT INTO admin_assignments (employee_id, admin_role_id, project_id)
+SELECT e.employee_id, r.admin_role_id, NULL
+FROM first_employee e CROSS JOIN admin_roles r
+WHERE r.code = 'superadmin'
+RETURNING employee_id;
+SQL
+  for file in database/src/{functions,queries,triggers}/*/*.sql \
+              database/src/views/view{1,2}.sql \
+              database/src/functions/0*.sql \
+              database/src/role_requests/{helpers,requests,assignments,audit}.sql
+  do
+    echo "$file"
+    run_sql < "$file"
+  done
+)
+```
+
+Этот сценарий создаёт одного суперадминистратора. Проекты, документы и роли можно создать через Swagger. Не смешивайте его с полным [учебным набором](database/src/data/administration/README.md). В `data_projects.sql` проекты 16 и 17 имеют одинаковое имя «Архив проектов», поэтому текущая загрузка полного набора прерывается на `projects_name_unique`.
+
+### 4. Запустить API, Keycloak и его отдельную PostgreSQL
+
+```sh
+docker compose --env-file backend/.env -f backend/docker-compose.yaml up -d --build
+docker compose --env-file backend/.env -f backend/docker-compose.yaml ps
+```
+
+Сначала должна существовать сеть `database-coursework-access-control_default` из шага 2. При первом запуске Keycloak импортирует [область access-control](backend/keycloak/access-control-realm.json). Дождитесь открытия консоли входа. На существующем томе область сохраняется.
+
+### 5. Создать пользователя и открыть Swagger
+
+1. В [Keycloak](http://127.0.0.1:8080/admin/) войдите как `admin` с паролем `KEYCLOAK_ADMIN_PASSWORD` из `backend/.env`. Это администратор сервиса входа.
+2. Переключитесь с `master` на `access-control`. Откройте **Users → Add user**. Задайте логин и **Employee ID** из шага 3. На свежей базе это обычно `1`. Для существующей базы проверьте ID запросом ниже.
+3. Нажмите **Create → Credentials → Set password**. Если пароль временный, смените его при первом входе.
+4. Откройте [Swagger UI](http://127.0.0.1:8000/docs). Нажмите **Authorize**, выберите `openid`, оставьте `client_id` равным `swagger`, а секрет пустым. Подтвердите вход и используйте логин сотрудника из пункта 2.
+5. Выполните `GET /employees` через **Try it out → Execute**. Ожидается HTTP 200 и список сотрудников. Затем создайте проект через `POST /projects` с телом `{"name":"Учебный проект"}`. Первый запрос вернёт 201, повтор с тем же именем — 409.
+
+```sql
+SELECT employee_id, full_name
+FROM v_admin_assignments_display
+WHERE admin_role = 'superadmin' AND project_id IS NULL;
+```
+
+Для каждого следующего пользователя сначала создайте сотрудника в API, затем вручную привяжите его ID в Keycloak. Проверяйте соответствие ID владельцу учётной записи. Стенд использует HTTP и режим `start-dev` только для локальной работы.
+
+<a id="again"></a>
+
+## Повторный запуск и остановка
+
+После настройки достаточно двух команд из корня. Если менялся SQL, обновите нужные функции и представления отдельно.
+
+```sh
+docker compose --env-file database/.env -f database/docker-compose.yaml up -d --wait postgres
+docker compose --env-file backend/.env -f backend/docker-compose.yaml up -d --build
+```
+
+Для остановки с сохранением данных сначала остановите бэкенд, затем основную БД.
+
+```sh
+docker compose --env-file backend/.env -f backend/docker-compose.yaml stop
+docker compose --env-file database/.env -f database/docker-compose.yaml stop
+```
+
+Не добавляйте `-v` к `docker compose down` при обычном перезапуске. Это удаляет тома выбранного проекта вместе с данными.
+
+<a id="check"></a>
+
+## Если что-то не запускается
+
+| Симптом | Что проверить |
+|---|---|
+| Не найдена внешняя сеть | Запустите шаг 2 и проверьте имя сети в обоих Compose. |
+| Ошибка подключения к PostgreSQL | Сверьте имя БД, логин и пароль. В Docker нужен адрес `postgres:5432`. |
+| Swagger доступен, но запрос возвращает 500 | Проверьте логи и установку SQL из шага 3. Для API18–20 нужен `view2.sql` перед `01_access_functions.sql`. |
+| Keycloak сообщает об ошибке redirect URI | Используйте `http://127.0.0.1:8000/docs`. При смене порта обновите redirect URI и Web origins клиента `swagger`. |
+| HTTP 401 или 403 | При 401 повторите вход и проверьте атрибут Employee ID. При 403 проверьте назначенные права в PostgreSQL. |
+
+```sh
+docker compose --env-file backend/.env -f backend/docker-compose.yaml logs --tail 60 backend keycloak
+docker compose --env-file database/.env -f database/docker-compose.yaml logs --tail 60 postgres
+```
+
+Локальный запуск без контейнера API и тесты описаны в [backend/README.md](backend/README.md). Для интеграционных тестов нужна отдельная БД `access_control_http_test_*`. См. также [OpenAPI запущенного сервера](http://127.0.0.1:8000/openapi.json).
+
 ## Структура
 
 | Путь                                 | Назначение                                                             |
@@ -18,64 +207,6 @@ PostgreSQL хранит данные, выполняет предметные о
 | `backend/`                           | FastAPI, проверка JWT и HTTP-тесты                                     |
 | `docs/`                              | Диаграммы, правила и результаты измерений                              |
 | `scripts/`                           | Запуск стенда и нагрузочные измерения                                  |
-
-Реализован блок учёта и администрирования. Каталог документов и проектных ролей,
-заявки и проверка доступа к содержимому ожидают реализации.
-
-## Локальный PostgreSQL
-
-Нужны Docker Desktop или Docker Engine с Compose.
-
-1. Скопировать `database/.env.example` в `database/.env`.
-2. Задать в `database/.env` пароли `POSTGRES_PASSWORD` и `PGADMIN_DEFAULT_PASSWORD`.
-3. Указать имя БД, пользователя и свободные порты.
-4. Запустить PostgreSQL из корня репозитория:
-
-```sh
-docker compose --env-file database/.env -f database/docker-compose.yaml up -d --wait postgres
-```
-
-Подключение в DataGrip или DBeaver: хост `127.0.0.1`, порт `POSTGRES_PORT`,
-база `POSTGRES_DB`, пользователь `POSTGRES_USER` и пароль `POSTGRES_PASSWORD`
-из своего `database/.env`.
-
-На Windows можно использовать `scripts/dev-db.ps1`. При первом запуске
-он создаёт `database/.env` из образца со случайными локальными паролями:
-
-```powershell
-.\scripts\dev-db.ps1 -Action start
-.\scripts\dev-db.ps1 -Action status
-```
-
-## Установка SQL
-
-Файлы функций, запросов и триггеров сгруппированы по темам: `employees`, `projects`, `members`, `admins` и `audit`. Устанавливайте все существующие файлы соответствующего раздела, включая подпапки.
-
-`schema.sql` — начальная схема для новой пустой БД, а не автоматическое обновление ранее созданной БД. Историю применённых миграций инструмент пока не отслеживает.
-
-Для новой пустой БД:
-
-1. Выполнить целиком `database/src/migrations/schema.sql`.
-2. При необходимости загрузить учебные данные по
-   [инструкции](database/src/data/administration/README.md).
-3. Выполнить все SQL-файлы из предметных подпапок `database/src/functions/`.
-4. Выполнить все SQL-файлы из предметных подпапок `database/src/queries/`.
-5. Выполнить все SQL-файлы из предметных подпапок `database/src/triggers/`.
-
-Учебные данные при первоначальной установке загружаются до подключения
-триггера аудита. После подключения триггера изменения административных
-назначений требуют контекста автора в той же транзакции.
-
-
-
-Выполнение отдельного файла на Windows:
-
-```powershell
-.\scripts\dev-db.ps1 -Action run -File database/src/migrations/schema.sql
-```
-
-Проверки запускать по [инструкции](docs/checks.md).
-Бэкенд запускать по [инструкции](backend/README.md).
 
 ## Материалы
 

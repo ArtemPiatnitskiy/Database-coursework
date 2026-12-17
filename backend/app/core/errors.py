@@ -26,12 +26,16 @@ CONFLICTS = {
     "projects_members_pair": "Сотрудник уже участвует в проекте",
     "admin_assignments_pair": "Административное назначение уже существует",
     "projects_name_unique": "Название проекта уже занято",
+    "permissions_pair": "Разрешение для этой пары уже зарегистрировано",
 }
 MISSING = {
     "project_members_employees_fk": "Сотрудник не найден",
     "project_members_project_fk": "Проект не найден",
     "admin_assignments_employee_fk": "Получатель назначения не найден",
     "admin_assignments_member_fk": "Сотрудник не участвует в проекте",
+    "documents_project_fk": "Проект не найден",
+    "permissions_document_fk": "Документ не найден",
+    "permissions_operation_fk": "Операция не найдена",
 }
 INPUT_COLUMNS = {
     ("employees", "full_name"), ("projects", "name"),

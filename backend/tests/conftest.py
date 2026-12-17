@@ -1,17 +1,20 @@
 import os
 from pathlib import Path
-from secrets import token_bytes
+from time import time
+from types import SimpleNamespace
 from urllib.parse import quote, urlencode
 from uuid import uuid4
 
+import jwt
 import psycopg
 import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from psycopg import conninfo, sql
 from psycopg.rows import dict_row
 
-from app.auth import sign_token
-from app.main import app
+from app.core.auth import AUDIENCE, CLIENT_ID, ISSUER
+from main import app
 
 SQL_SRC = Path(__file__).resolve().parents[2] / "database" / "src"
 
@@ -24,11 +27,27 @@ def async_dsn(dsn):
     return f"postgresql:///{database}?" + urlencode(settings)
 
 
+@pytest.fixture(scope="session")
+def signing_key():
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
 @pytest.fixture
-def jwt_key(monkeypatch):
-    key = token_bytes(32)
-    monkeypatch.setenv("ACCESS_JWT_SECRET", key.hex())
-    return key
+def jwt_key(monkeypatch, signing_key):
+    public = SimpleNamespace(key=signing_key.public_key())
+    monkeypatch.setattr(jwt.PyJWKClient, "get_signing_key", lambda self, kid: public)
+    return signing_key
+
+
+def sign_token(employee_id, key, /, **overrides):
+    now = int(time())
+    claims = {
+        "sub": "test-subject", "employee_id": str(employee_id), "typ": "Bearer", "azp": CLIENT_ID,
+        "iss": ISSUER, "aud": AUDIENCE, "iat": now, "exp": now + 300,
+    }
+    claims.update(overrides)
+    return jwt.encode({k: v for k, v in claims.items() if v is not None}, key,
+                      algorithm="RS256", headers={"kid": "test"})
 
 
 @pytest.fixture
@@ -64,7 +83,7 @@ def prepared_db(test_dsn):
         control.execute(sql.SQL("CREATE SCHEMA {}").format(schema_name))
         try:
             with psycopg.connect(dsn, autocommit=True, row_factory=dict_row) as conn:
-                conn.execute((SQL_SRC / "migrations" / "001_schema.sql").read_text(encoding="utf-8-sig"))
+                conn.execute((SQL_SRC / "migrations" / "schema.sql").read_text(encoding="utf-8-sig"))
                 for directory in ("triggers", "functions", "queries"):
                     for path in sorted((SQL_SRC / directory).glob("*/*.sql")):
                         conn.execute(path.read_text(encoding="utf-8-sig"))
@@ -124,3 +143,28 @@ def project_scope(api, api_headers):
     })
     assert response.status_code == 201, response.text
     return own, foreign
+
+
+@pytest.fixture
+def role_catalog(api, project_scope, api_headers):
+    client, dsn, people = api
+    own, foreign = project_scope
+    admin = api_headers("project")
+    with psycopg.connect(dsn) as conn:
+        for path in ("views/view1.sql", "views/view2.sql", "functions/01_access_functions.sql",
+                     "functions/02_validation_trigger.sql",
+                     "functions/03_audit.sql", "functions/04_change_role_permission.sql"):
+            conn.execute((SQL_SRC / path).read_text(encoding="utf-8-sig"))
+        operations = dict(conn.execute("SELECT name, operation_id FROM operations").fetchall())
+    permissions = {}
+    for project_id, headers in ((own, admin), (foreign, api_headers("system"))):
+        response = client.post(f"/projects/{project_id}/documents", headers=headers, json={"name": "План"})
+        assert response.status_code == 201, response.text
+        document_id = response.json()["document_id"]
+        for name, operation_id in operations.items():
+            response = client.post(f"/projects/{project_id}/permissions", headers=headers, json={
+                "document_id": document_id, "operation_id": operation_id,
+            })
+            assert response.status_code == 201, response.text
+            permissions[project_id, name] = response.json()
+    return client, dsn, people["project"], own, foreign, admin, permissions

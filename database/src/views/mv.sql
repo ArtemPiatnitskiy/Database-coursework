@@ -68,7 +68,7 @@ CROSS JOIN months m
 LEFT JOIN monthly_agg ma
     ON ma.project_id = p.project_id
    AND ma.month_start = m.month_start
-WITH DATA; -- наполнить представление данными в момен создания
+WITH DATA; -- наполнить представление данными в момент создания
 -- Индекс ускоряет выборку по конкретному проекту и позволяет обновлять
 -- данные в фоне без блокировки чтения.
 CREATE UNIQUE INDEX mv_project_monthly_permission_churn_key_idx 

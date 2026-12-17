@@ -178,16 +178,23 @@ def test_database_rolls_back_assignment_and_audit(api):
         assert not conn.execute("SELECT 1 FROM admin_assignment_audit WHERE employee_id = %s", (target,)).fetchall()
 
 
-def test_put_admin_grant_is_repeatable(api, api_headers):
+def test_admin_grant_is_post_only_and_repeat_conflicts(api, api_headers):
     client, dsn, people = api
     payload = {"employee_id": people["plain"], "admin_role": "system_admin"}
     headers = api_headers("super")
-    first = client.put("/admin-assignments", headers=headers, json=payload)
+    path = "/admin-assignments"
+    operations = client.get("/openapi.json").json()["paths"][path]
+    assert "put" not in operations
+    assert operations["post"]["operationId"] == "admin_grant"
+    assert {"201", "409"} <= operations["post"]["responses"].keys()
+    assert "200" not in operations["post"]["responses"]
+    assert client.put(path, headers=headers, json=payload).status_code == 405
+    first = client.post(path, headers=headers, json=payload)
     assert first.status_code == 201, first.text
-    repeated = client.put("/admin-assignments", headers=headers, json=payload)
-    assert repeated.status_code == 200 and repeated.json() == first.json()
-    assert client.put("/admin-assignments", headers=api_headers("system"), json=payload).status_code == 403
-    assert client.put("/admin-assignments", headers=headers, json={**payload, "admin_role": "superadmin"}).status_code == 409
+    repeated = client.post(path, headers=headers, json=payload)
+    assert repeated.status_code == 409 and repeated.json()["code"] == "conflict"
+    assert client.post(path, headers=api_headers("system"), json=payload).status_code == 403
+    assert client.post(path, headers=headers, json={**payload, "admin_role": "superadmin"}).status_code == 409
     with psycopg.connect(dsn) as conn:
         assert conn.execute(
             "SELECT count(*) FROM admin_assignment_audit WHERE employee_id = %s", (people["plain"],),

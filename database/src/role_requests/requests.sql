@@ -91,6 +91,11 @@ AS $$
     WHERE rr.request_id = p_request_id
     FOR UPDATE OF rr;
 
+    IF NOT can_manage_role_assignments(p_actor_employee_id, v_member_project_id) THEN
+        RAISE EXCEPTION 'Сотрудник % не имеет полномочий рассматривать заявки для проекта %',
+            p_actor_employee_id, v_member_project_id USING ERRCODE = '42501';
+    end if;
+
     IF (v_status <> 'pending') THEN
         RAISE EXCEPTION 'Заявка % уже обработана', p_request_id;
     end if;
@@ -99,11 +104,6 @@ AS $$
         RAISE EXCEPTION
         'ID проекта участника % и ID проекта роли % не совпадают',
         v_member_project_id, v_role_project_id;
-    end if;
-
-    IF NOT can_manage_role_assignments(p_actor_employee_id, v_member_project_id)
-    THEN RAISE EXCEPTION 'Сотрудник % не имеет полномочий рассматривать заявки для проекта %',
-        p_actor_employee_id, v_member_project_id;
     end if;
 
     UPDATE role_requests
@@ -166,6 +166,11 @@ AS $$
     WHERE rr.request_id = p_request_id
     FOR UPDATE OF rr;
 
+    IF NOT can_manage_role_assignments(p_actor_employee_id, v_member_project_id) THEN
+        RAISE EXCEPTION 'Сотрудник % не имеет полномочий рассматривать заявки для проекта %',
+            p_actor_employee_id, v_member_project_id USING ERRCODE = '42501';
+    end if;
+
     IF (v_status <> 'pending') THEN
         RAISE EXCEPTION 'Заявка % уже обработана', p_request_id;
     end if;
@@ -180,11 +185,6 @@ AS $$
         RAISE EXCEPTION
         'ID проекта участника % и ID проекта роли % не совпадают',
         v_member_project_id, v_role_project_id;
-    end if;
-
-    IF NOT can_manage_role_assignments(p_actor_employee_id, v_member_project_id)
-    THEN RAISE EXCEPTION 'Сотрудник % не имеет полномочий рассматривать заявки для проекта %',
-        p_actor_employee_id, v_member_project_id;
     end if;
 
     v_clock_time := clock_timestamp();

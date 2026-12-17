@@ -4,6 +4,7 @@ from typing import Annotated, TypeVar
 import asyncpg
 from fastapi import Depends, Request
 
+
 T = TypeVar("T")
 
 

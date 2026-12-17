@@ -1,17 +1,18 @@
-from typing import Annotated, Literal
+from typing import Literal
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Response
 
-from .account_models import (
-    AdminAssignment, AdminAssignmentListItem, AdminHistoryItem, AdminInput, Employee, EmployeeInput,
-    Limit, Member, MemberInput, MemberListItem, Offset, Page, PageSlice, PathID, Project,
-    ProjectAdministration, ProjectInput, QueryID, Timestamp,
+from ..core.auth import Actor
+from ..core.errors import error_responses
+from ..core.schemas import Limit, Offset, Page, PathID, QueryID
+from ..db import Pool, run
+from .queries import AccountQueries
+from .schemas import (
+    AdminAssignment, AdminAssignmentListItem, AdminInput, Employee, EmployeeInput,
+    Member, MemberInput, MemberListItem, Project, ProjectInput,
 )
-from .account_queries import AccountQueries
-from .account_service import AccountService, validate_history_period
-from .auth import Actor
-from .db import Pool, run
-from .errors import error_responses
+from .service import AccountService
+
 
 router = APIRouter(tags=["Учёт и администрирование"], responses=error_responses())
 
@@ -45,19 +46,14 @@ async def add_member(pool: Pool, project_id: PathID, body: MemberInput, actor: A
     return await run(pool, lambda conn: AccountQueries(conn).add_member(actor, project_id, body.employee_id))
 
 
-@router.post("/admin-assignments", status_code=201, response_model=AdminAssignment, include_in_schema=False)
-@router.put("/admin-assignments", operation_id="admin_grant", status_code=201,
-            response_model=AdminAssignment, responses={200: {"model": AdminAssignment}, **error_responses(404, 409)})
-async def grant_admin(pool: Pool, body: AdminInput, actor: Actor, request: Request, response: Response):
-    repeat_ok = request.method == "PUT"
-    assignment, created = await run(
-        pool, lambda conn: AccountService(conn).grant_admin(
-            actor, body.employee_id, body.admin_role, body.project_id, repeat_ok=repeat_ok,
+@router.post("/admin-assignments", operation_id="admin_grant", status_code=201,
+             response_model=AdminAssignment, responses=error_responses(404, 409))
+async def grant_admin(pool: Pool, body: AdminInput, actor: Actor):
+    return await run(
+        pool, lambda conn: AccountQueries(conn).grant_admin(
+            actor, body.employee_id, body.admin_role, body.project_id,
         ), serializable=True,
     )
-    if not created:
-        response.status_code = 200
-    return assignment
 
 
 @router.delete("/admin-assignments/{admin_assignment_id}", operation_id="admin_revoke",
@@ -118,23 +114,3 @@ async def list_members(pool: Pool, project_id: PathID, actor: Actor, employee_id
         pool, lambda conn: AccountService(conn).list_members(actor, project_id, employee_id, limit, offset),
         read_only=True,
     )
-
-
-@router.get("/admin-assignments/history", operation_id="admin_assignment_history",
-            tags=["Дополнение к OpenAPI 1.7.0"], response_model=PageSlice[AdminHistoryItem])
-async def admin_history(
-    pool: Pool,
-    actor: Actor,
-    limit: Limit = 50,
-    offset: Annotated[int, Query(ge=0, le=2_147_483_647)] = 0,
-    start: Annotated[Timestamp | None, Query(alias="from")] = None,
-    end: Annotated[Timestamp | None, Query(alias="to")] = None,
-):
-    validate_history_period(start, end)
-    return await run(pool, lambda conn: AccountQueries(conn).admin_history(actor, limit, offset, start, end), read_only=True)
-
-
-@router.get("/reports/project-administration", operation_id="project_administration_report",
-            tags=["Дополнение к OpenAPI 1.7.0"], response_model=Page[ProjectAdministration])
-async def project_administration_report(pool: Pool, actor: Actor, limit: Limit = 50, offset: Offset = 0):
-    return await run(pool, lambda conn: AccountService(conn).project_administration_report(actor, limit, offset), read_only=True)

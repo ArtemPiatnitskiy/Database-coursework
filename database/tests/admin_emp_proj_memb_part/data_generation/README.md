@@ -52,7 +52,7 @@ Python-скрипты читают эти файлы и управляют по�
 ## Порядок запуска
 
 Подготовка требует **новой пустой БД**. Сначала установить
-[schema.sql](../../../src/migrations/001_schema.sql), затем функции из `database/src/functions`,
+[schema.sql](../../../src/migrations/schema.sql), затем функции из `database/src/functions`,
 функции чтения из `database/src/queries` и триггеры из `database/src/triggers`.
 Начальные admin_roles и operations уже добавлены schema.sql.
 
