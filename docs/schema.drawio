@@ -98,7 +98,11 @@
         <mxCell id="overview_projects__name" parent="overview_projects" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" value="" vertex="1">
           <mxGeometry height="32" width="620" y="102" as="geometry" />
         </mxCell>
+<<<<<<< Updated upstream
         <mxCell id="overview_projects__name_c0" connectable="0" parent="overview_projects__name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" value="" vertex="1">
+=======
+        <mxCell id="overview_projects__name_c0" connectable="0" parent="overview_projects__name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" value="UQ" vertex="1">
+>>>>>>> Stashed changes
           <mxGeometry height="32" width="110" as="geometry" />
         </mxCell>
         <mxCell id="overview_projects__name_c1" connectable="0" parent="overview_projects__name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="name" vertex="1">
@@ -240,7 +244,11 @@
           <mxGeometry height="74" width="620" y="134" as="geometry" />
         </mxCell>
         <mxCell id="overview_admin_roles" parent="1" style="group;" value="" vertex="1">
+<<<<<<< Updated upstream
           <mxGeometry height="222.0" width="620" x="80" y="700" as="geometry" />
+=======
+          <mxGeometry height="190" width="620" x="80" y="700" as="geometry" />
+>>>>>>> Stashed changes
         </mxCell>
         <mxCell id="overview_admin_roles_head" parent="overview_admin_roles" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF1D6;strokeColor=#AEBECC;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#94611B;align=left;spacingLeft=12;" value="admin_roles / Административные роли" vertex="1">
           <mxGeometry height="44" width="620" as="geometry" />
@@ -287,6 +295,7 @@
         <mxCell id="overview_admin_roles__code_c3" connectable="0" parent="overview_admin_roles__code" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="NN" vertex="1">
           <mxGeometry height="32" width="85" x="535" as="geometry" />
         </mxCell>
+<<<<<<< Updated upstream
         <mxCell id="overview_admin_roles__scope" parent="overview_admin_roles" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" value="" vertex="1">
           <mxGeometry height="32" width="620" y="134" as="geometry" />
         </mxCell>
@@ -304,6 +313,10 @@
         </mxCell>
         <mxCell id="overview_admin_roles_foot" connectable="0" parent="overview_admin_roles" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="UK1: UNIQUE (code)&#10;Фиксированные коды: project_admin, system_admin, superadmin." vertex="1">
           <mxGeometry height="56" width="620" y="166" as="geometry" />
+=======
+        <mxCell id="overview_admin_roles_foot" connectable="0" parent="overview_admin_roles" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="UK1: UNIQUE (code)&#10;Фиксированные коды: project_admin, system_admin, superadmin." vertex="1">
+          <mxGeometry height="56" width="620" y="134" as="geometry" />
+>>>>>>> Stashed changes
         </mxCell>
         <mxCell id="overview_project_members" parent="1" style="group;" value="" vertex="1">
           <mxGeometry height="204.0" width="620" x="1080" y="240" as="geometry" />
@@ -1606,7 +1619,11 @@
         <mxCell id="members_projects__name" value="" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" parent="members_projects" vertex="1">
           <mxGeometry x="0" y="102" width="620" height="32" as="geometry" />
         </mxCell>
+<<<<<<< Updated upstream
         <mxCell id="members_projects__name_c0" value="" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="members_projects__name" vertex="1" connectable="0">
+=======
+        <mxCell id="members_projects__name_c0" value="UQ" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="members_projects__name" vertex="1" connectable="0">
+>>>>>>> Stashed changes
           <mxGeometry x="0" y="0" width="110" height="32" as="geometry" />
         </mxCell>
         <mxCell id="members_projects__name_c1" value="name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="members_projects__name" vertex="1" connectable="0">
@@ -1619,7 +1636,11 @@
           <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
         </mxCell>
         <mxCell id="members_admin_roles" value="" style="group;" parent="1" vertex="1">
+<<<<<<< Updated upstream
           <mxGeometry x="80" y="740" width="620" height="222.0" as="geometry" />
+=======
+          <mxGeometry x="80" y="740" width="620" height="190" as="geometry" />
+>>>>>>> Stashed changes
         </mxCell>
         <mxCell id="members_admin_roles_head" value="admin_roles / Административные роли" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF1D6;strokeColor=#AEBECC;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#94611B;align=left;spacingLeft=12;" parent="members_admin_roles" vertex="1">
           <mxGeometry x="0" y="0" width="620" height="44" as="geometry" />
@@ -1666,6 +1687,7 @@
         <mxCell id="members_admin_roles__code_c3" value="NN" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="members_admin_roles__code" vertex="1" connectable="0">
           <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
         </mxCell>
+<<<<<<< Updated upstream
         <mxCell id="members_admin_roles__scope" value="" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" parent="members_admin_roles" vertex="1">
           <mxGeometry x="0" y="134" width="620" height="32" as="geometry" />
         </mxCell>
@@ -1683,6 +1705,10 @@
         </mxCell>
         <mxCell id="members_admin_roles_foot" value="UK1: UNIQUE (code)&#10;Фиксированные коды: project_admin, system_admin, superadmin." style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" parent="members_admin_roles" vertex="1" connectable="0">
           <mxGeometry x="0" y="166" width="620" height="56" as="geometry" />
+=======
+        <mxCell id="members_admin_roles_foot" value="UK1: UNIQUE (code)&#10;Фиксированные коды: project_admin, system_admin, superadmin." style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" parent="members_admin_roles" vertex="1" connectable="0">
+          <mxGeometry x="0" y="134" width="620" height="56" as="geometry" />
+>>>>>>> Stashed changes
         </mxCell>
         <mxCell id="members_project_members" value="" style="group;" parent="1" vertex="1">
           <mxGeometry x="1080" y="240" width="620" height="204.0" as="geometry" />
@@ -1964,7 +1990,11 @@
         <mxCell id="permissions_projects__name" value="" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" parent="permissions_projects" vertex="1">
           <mxGeometry x="0" y="102" width="620" height="32" as="geometry" />
         </mxCell>
+<<<<<<< Updated upstream
         <mxCell id="permissions_projects__name_c0" value="" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="permissions_projects__name" vertex="1" connectable="0">
+=======
+        <mxCell id="permissions_projects__name_c0" value="UQ" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="permissions_projects__name" vertex="1" connectable="0">
+>>>>>>> Stashed changes
           <mxGeometry x="0" y="0" width="110" height="32" as="geometry" />
         </mxCell>
         <mxCell id="permissions_projects__name_c1" value="name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="permissions_projects__name" vertex="1" connectable="0">
@@ -3257,7 +3287,11 @@
         <mxCell id="history_subject_1" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="СОСТАВ РАЗРЕШЕНИЙ РОЛИ&#10;&#10;Событие — добавление (grant) либо удаление (revoke) связи роли с разрешением на конкретный документ и операцию.&#10;&#10;Создание пары документ–операция в permissions само по себе сюда не записывается.&#10;&#10;Разрешение задано парой document_id + operation_id. Это исторические ID без FK; permission_id не дублируется. Пара сохраняется даже после удаления строки permissions.&#10;&#10;Проект в событии отдельно не хранится. Совпадение проектов роли и документа проверяет будущая серверная логика." vertex="1">
           <mxGeometry height="340" width="620" x="1080" y="860" as="geometry" />
         </mxCell>
+<<<<<<< Updated upstream
         <mxCell id="history_subject_2" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="АДМИНИСТРАТИВНЫЕ ПОЛНОМОЧИЯ&#10;&#10;Событие — выдача либо отзыв полномочия сотруднику. admin_role_code допускает только project_admin, system_admin, superadmin.&#10;&#10;Для project_admin project_id обязателен. Для system_admin и superadmin project_id равен NULL.&#10;&#10;Код однозначно задаёт область; admin_role_id и scope не сохраняются повторно. Основание назначения процессом не предусмотрено; поля basis нет.&#10;&#10;Отдельного FK на сотрудника, проект или справочник нет." vertex="1">
+=======
+        <mxCell id="history_subject_2" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="АДМИНИСТРАТИВНЫЕ ПОЛНОМОЧИЯ&#10;&#10;Событие — выдача либо отзыв полномочия сотруднику. admin_role_code допускает только project_admin, system_admin, superadmin.&#10;&#10;Для project_admin project_id обязателен. Для system_admin и superadmin project_id равен NULL.&#10;&#10;Код однозначно задаёт область; admin_role_id не сохраняется повторно. Основание назначения процессом не предусмотрено; поля basis нет.&#10;&#10;Отдельного FK на сотрудника, проект или справочник нет." vertex="1">
+>>>>>>> Stashed changes
           <mxGeometry height="340" width="620" x="2080" y="860" as="geometry" />
         </mxCell>
         <mxCell id="history_write_rules" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="БУДУЩЕЕ ЗАПОЛНЕНИЕ АУДИТА&#10;&#10;Изменение и событие — одна транзакция. До удаления копируются исторические ID и предусмотренное основание. Каскадный отзыв фиксируется с исходным инициатором; причина сохраняется в basis для проектных назначений и изменений состава роли. Автор берётся из доверенного контекста приложения после аутентификации. При каскадном отзыве автором остаётся сотрудник, инициировавший изменение. Клиент не может произвольно выбирать автора.&#10;&#10;Функции, триггеры, проверка согласованности исторических полей и защита журналов от UPDATE/DELETE пока не реализованы." vertex="1">
