@@ -32,8 +32,9 @@ ROLE_REPORTS = {
         WHERE r.project_id=$1 AND ($5::text IS NULL OR a.action=$5)
     ''', 'a.changed_at DESC, a.audit_id DESC'),
     "current": ('''
-        SELECT a.*, ra.source_request_id FROM v_current_role_assignments a
-        JOIN role_assignments ra USING(assignment_id)
+        SELECT a.assignment_id, a.employee_id, a.role_id, a.full_name, a.project_id,
+               a.project_name, a.role_name, a.assigned_at, a.source_description, a.source_request_id
+        FROM v_current_role_assignments a
         WHERE a.project_id=$1
     ''', 'a.assigned_at DESC, a.assignment_id DESC'),
     "pending": ('''

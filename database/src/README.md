@@ -15,7 +15,7 @@
 1. В administration установите представления, затем функции, процедуры, запросы и триггеры из предметных подпапок.
 2. В document_access выполните views/view1.sql и views/view2.sql, затем файлы 01–04 из functions, triggers и procedures в порядке номеров.
 3. В role_requests откройте [install.psql](role_requests/install.psql). В DataGrip или DBeaver выполните указанные там файлы по очереди. В psql можно выполнить сам файл.
-4. Для отчётов по заявкам установите role_requests/views/current.sql, pending.sql и monthly.sql. Месячное представление создавайте после загрузки данных или обновите его после импорта.
+4. Представление действующих назначений входит в install.psql. В существующей базе перед обновлением бэкенда выполните [current.sql](role_requests/views/current.sql) для добавления member_id и source_request_id. Для остальных отчётов установите role_requests/views/pending.sql и monthly.sql. Месячное представление создавайте после загрузки данных или обновите его после импорта.
 
 Перемещение файлов не меняет объекты уже установленной базы. [Переход на процедуры](migrations/admin_procedures.psql) нужен только базам со старыми административными функциями RETURNS void.
 

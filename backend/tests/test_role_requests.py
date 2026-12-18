@@ -78,6 +78,17 @@ def test_approval_commits_all_three_changes_or_rolls_them_back(request_case, api
     result = response.json()
     assert result["request"]["status"] == "approved"
     assert result["assignment"]["assignment_id"] == assignment["assignment_id"]
+    assert result["assignment"]["member_id"] == member_id
+    assert result["assignment"]["source_request_id"] == request_id
+    project = f"/projects/{body['project_id']}"
+    headers = api_headers("project")
+    listing = client.get(f"{project}/role-assignments", headers=headers, params={"employee_id": people["plain"]})
+    assert listing.json()["items"] == [result["assignment"]]
+    report = client.get(f"{project}/reports/roles/current", headers=headers)
+    row, = report.json()["items"]
+    assert row["source_request_id"] == request_id
+    assert row["source_description"] == str(request_id)
+    assert "member_id" not in row
     assert client.post(url, headers=api_headers("project"), json=decision).status_code == 409
     assert client.post("/role-requests", headers=api_headers("plain"), json=body).status_code == 409
 

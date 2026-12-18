@@ -4,3 +4,4 @@
 \ir procedures/requests.sql
 \ir procedures/assignments.sql
 \ir triggers/audit.sql
+\ir views/current.sql

@@ -8,7 +8,9 @@ SELECT
     p.name AS project_name,
     pr.name AS role_name,
     ra.assigned_at,
-    COALESCE(CAST(ra.source_request_id AS text), 'Прямое действие') AS source_description
+    COALESCE(CAST(ra.source_request_id AS text), 'Прямое действие') AS source_description,
+    ra.member_id,
+    ra.source_request_id
 FROM role_assignments AS ra
 JOIN project_roles AS pr
     USING (role_id)

@@ -26,12 +26,9 @@ REQUEST_SELECT = """
 
 
 ASSIGNMENT_SELECT = """
-    SELECT assignment_id, pm.project_id, ra.member_id, ra.role_id, ra.assigned_at, ra.source_request_id,
-           pm.employee_id, e.full_name, pr.name AS role_name, p.name AS project_name
-    FROM role_assignments ra JOIN project_members pm USING (member_id)
-    JOIN employees e ON e.employee_id = pm.employee_id
-    JOIN project_roles pr ON pr.role_id = ra.role_id AND pr.project_id = pm.project_id
-    JOIN projects p ON p.project_id = pm.project_id
+    SELECT assignment_id, project_id, member_id, role_id, assigned_at, source_request_id,
+           employee_id, full_name, role_name, project_name
+    FROM v_current_role_assignments
 """
 
 
@@ -94,12 +91,16 @@ async def grant(conn, actor, body):
 
 
 async def read_assignment_for_member_role(conn, member_id, role_id):
-    row = await conn.fetchrow(ASSIGNMENT_SELECT + " WHERE ra.member_id = $1 AND ra.role_id = $2", member_id, role_id)
+    row = await conn.fetchrow(ASSIGNMENT_SELECT + " WHERE member_id = $1 AND role_id = $2", member_id, role_id)
     return RoleAssignment.model_validate(dict(row))
 
 
 async def lock_assignment(conn, assignment_id):
-    return await conn.fetchrow(ASSIGNMENT_SELECT + " WHERE assignment_id = $1 FOR UPDATE OF ra", assignment_id)
+    return await conn.fetchrow(
+        "SELECT member_id, role_id, project_id FROM role_assignments "
+        "JOIN project_members USING (member_id) WHERE assignment_id = $1 FOR UPDATE OF role_assignments",
+        assignment_id,
+    )
 
 
 async def revoke(conn, actor, member_id, role_id, basis):
@@ -108,8 +109,8 @@ async def revoke(conn, actor, member_id, role_id, basis):
 
 async def list_assignments(conn, project_id, employee_id, active, limit, offset, sort):
     query = ASSIGNMENT_SELECT + """
-        WHERE pm.project_id = $1
-          AND ($2::bigint IS NULL OR pm.employee_id = $2)
+        WHERE project_id = $1
+          AND ($2::bigint IS NULL OR employee_id = $2)
           AND $3::boolean
     """
     return await fetch_page(

@@ -49,7 +49,6 @@ SET seed.as_of = '2026-12-17';
 \i /coursework/src/document_access/triggers/03_audit.sql
 \i /coursework/src/document_access/procedures/04_change_role_permission.sql
 \i /coursework/src/role_requests/install.psql
-\i /coursework/src/role_requests/views/current.sql
 \i /coursework/src/role_requests/views/monthly.sql
 \i /coursework/src/role_requests/views/pending.sql
 \i /coursework/src/role_requests/indexes/monthly_requests.sql
