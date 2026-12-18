@@ -52,9 +52,9 @@ Python-скрипты читают эти файлы и управляют по�
 ## Порядок запуска
 
 Подготовка требует **новой пустой БД**. Сначала установить
-[schema.sql](../../../src/migrations/schema.sql), затем функции из `database/src/functions`,
-функции чтения из `database/src/queries` и триггеры из `database/src/triggers`.
-Начальные admin_roles и operations уже добавлены schema.sql.
+[schema.sql](../../../src/migrations/schema.sql), затем функции из `database/src/administration/functions` и процедуры из `database/src/administration/procedures`,
+функции чтения из `database/src/administration/queries` и триггеры из `database/src/administration/triggers`.
+После схемы до загрузки данных выполните data/reference.sql, administration/views/members/v_project_members_display.sql и administration/views/admins/v_admin_assignments_display.sql из database/src. Для исходного замера индекс участников не создаётся.
 
 Вручную выполнять SQL в **одном подключении** DataGrip:
 

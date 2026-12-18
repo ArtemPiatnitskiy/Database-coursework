@@ -1,7 +1,7 @@
--- Сначала установить соответствующую функцию и два административных триггера.
+-- Сначала установить соответствующую процедуру и два административных триггера.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно. После ошибки выполнить ROLLBACK.
 -- Отрицательные тестовые ID -701, -702, -703 и -799 должны быть свободны.
--- Справочник из schema.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
+-- Справочник из data/reference.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
 -- SET LOCAL нужен для аудита прямых INSERT при подготовке тестовых назначений.
 -- Все изменения откатываются; счётчики identity могут продвинуться.
 
@@ -38,7 +38,7 @@ VALUES (-701, -702, -701);
 SELECT count(*) AS memberships_before_2 FROM project_members WHERE employee_id = -702;
 SELECT count(*) AS assignment_before_1 FROM role_assignments WHERE assignment_id = -701;
 
-SELECT remove_project_member(-701, -701, -702);
+CALL remove_project_member(-701, -701, -702);
 
 -- Удалено только это участие и его заявки/назначения.
 SELECT count(*) AS membership_0 FROM project_members WHERE member_id = -702;
@@ -71,7 +71,7 @@ VALUES (-702, -702, -701);
 INSERT INTO admin_assignments (employee_id, admin_role_id, project_id)
 VALUES (-702, 2, NULL), (-702, 1, -701);
 
-SELECT remove_project_member(-701, -701, -702);
+CALL remove_project_member(-701, -701, -702);
 
 SELECT count(*) AS membership_0 FROM project_members WHERE member_id = -702;
 SELECT count(*) AS project_admin_0 FROM admin_assignments WHERE employee_id = -702 AND project_id = -701;
@@ -100,7 +100,7 @@ VALUES (-701, -701, -701);
 INSERT INTO admin_assignments (employee_id, admin_role_id, project_id)
 VALUES (-701, 1, -701);
 
-SELECT remove_project_member(-701, -701, -701);
+CALL remove_project_member(-701, -701, -701);
 
 ROLLBACK;
 
@@ -122,7 +122,7 @@ VALUES (-701, 'Тест: проект'), (-702, 'Тест: другой прое
 INSERT INTO project_members (member_id, employee_id, project_id) OVERRIDING SYSTEM VALUE
 VALUES (-702, -702, -701);
 
-SELECT remove_project_member(-701, -702, -702);
+CALL remove_project_member(-701, -702, -702);
 
 ROLLBACK;
 
@@ -144,7 +144,7 @@ VALUES (-701, 'Тест: проект');
 INSERT INTO project_members (member_id, employee_id, project_id) OVERRIDING SYSTEM VALUE
 VALUES (-702, -702, -701);
 
-SELECT remove_project_member(-701, -701, -702);
-SELECT remove_project_member(-701, -701, -702);
+CALL remove_project_member(-701, -701, -702);
+CALL remove_project_member(-701, -701, -702);
 
 ROLLBACK;

@@ -45,8 +45,17 @@ class Permission(BaseModel):
     operation_id: ID
 
 
+class PermissionListItem(Permission):
+    document_name: str
+    operation_name: str
+
+
 class ProjectRole(BaseModel):
     role_id: ID
     project_id: ID
     name: str
     permission_ids: list[ID]
+
+
+class RoleListItem(ProjectRole):
+    permissions: list[PermissionListItem]

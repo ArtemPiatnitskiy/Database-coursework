@@ -1,4 +1,4 @@
--- Сначала выполнить все SQL-файлы из предметных подпапок database/src/queries.
+-- Сначала выполнить все SQL-файлы из предметных подпапок database/src/administration/queries.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно; после ошибки выполнить ROLLBACK.
 -- В случаях 2–14 ожидается insufficient_privilege (42501). Счётчик identity аудита при откате не возвращается.
 -- В начальном наборе сотрудник 1 — superadmin, сотрудник 120 не имеет административных ролей.
@@ -173,7 +173,7 @@ VALUES (-901, -902, -901);
 INSERT INTO admin_assignments (employee_id, admin_role_id, project_id)
 VALUES (-902, 1, -901);
 
-SELECT revoke_admin_role(-901, -902);
+CALL revoke_admin_role(-901, -902);
 SELECT count(*) AS project_admin_1 FROM admin_assignments WHERE employee_id = -902 AND project_id = -901;
 SELECT count(*) AS grants_2 FROM admin_assignment_audit WHERE employee_id = -902 AND action = 'grant';
 SELECT count(*) AS revoke_1 FROM admin_assignment_audit WHERE employee_id = -902 AND action = 'revoke';

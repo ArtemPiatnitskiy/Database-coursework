@@ -57,9 +57,17 @@ def main(argv: list[str] | None = None) -> int:
             conn.execute("SET TIME ZONE 'UTC'")
             conn.execute("SET search_path TO public")
             conn.execute("SET DateStyle TO 'ISO, YMD'")
-            conn.execute((ROOT / "database/src/migrations/schema.sql").read_text(encoding="utf-8-sig"))
-            for directory in ("functions", "queries", "triggers"):
-                for path in sorted((ROOT / "database/src" / directory).glob("*/*.sql")):
+            for filename in (
+                "migrations/schema.sql",
+                "data/reference.sql",
+                "administration/views/members/v_project_members_display.sql",
+                "administration/views/admins/v_admin_assignments_display.sql",
+                "administration/indexes/members.sql",
+                "document_access/indexes/documents.sql",
+            ):
+                conn.execute((ROOT / "database/src" / filename).read_text(encoding="utf-8-sig"))
+            for directory in ("functions", "procedures", "queries", "triggers"):
+                for path in sorted((ROOT / "database/src/administration" / directory).glob("*/*.sql")):
                     conn.execute(path.read_text(encoding="utf-8-sig"))
             tables = {row[0] for row in conn.execute(
                 "SELECT tablename FROM pg_tables WHERE schemaname = 'public'",

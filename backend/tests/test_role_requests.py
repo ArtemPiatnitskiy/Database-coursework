@@ -2,7 +2,7 @@ import psycopg
 import pytest
 from psycopg.rows import dict_row
 
-from conftest import SQL_SRC, sign_token
+from conftest import ROLE_SQL, SQL_SRC, sign_token
 
 
 @pytest.fixture
@@ -10,7 +10,7 @@ def request_case(api, project_scope):
     client, dsn, people = api
     project_id, _ = project_scope
     with psycopg.connect(dsn) as conn:
-        for filename in ("helpers.sql", "requests.sql", "assignments.sql", "audit.sql"):
+        for filename in ROLE_SQL:
             conn.execute((SQL_SRC / "role_requests" / filename).read_text(encoding="utf-8-sig"))
         member_id = conn.execute(
             "INSERT INTO project_members (employee_id, project_id) VALUES (%s, %s) RETURNING member_id",

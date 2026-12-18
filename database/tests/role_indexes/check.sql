@@ -31,7 +31,8 @@ BEGIN
     END;
     CALL approve_role_request(rid, 2, NULL);
     IF NOT employee_has_document_access(18, 1, 'edit')
-        OR NOT EXISTS (SELECT FROM v_current_role_assignments WHERE source_request_id = rid)
+        OR NOT EXISTS (SELECT FROM v_current_role_assignments v JOIN role_assignments a USING (assignment_id)
+                       WHERE a.source_request_id = rid)
         OR NOT EXISTS (SELECT FROM role_assignment_audit WHERE employee_id = 18
                        AND basis_request_id = rid AND action = 'grant') THEN
         RAISE EXCEPTION 'Missing access, assignment or grant';

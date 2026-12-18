@@ -7,7 +7,7 @@ from ..core.errors import error_responses
 from ..core.schemas import Limit, Offset, Page, PathID, QueryID
 from ..db import Pool, run
 from . import service
-from .schemas import DocumentInput, DocumentMetadata, Operation, Permission, PermissionInput, ProjectRole, RoleInput
+from .schemas import DocumentInput, DocumentMetadata, Operation, Permission, PermissionInput, PermissionListItem, ProjectRole, RoleInput, RoleListItem
 
 
 router = APIRouter(tags=["Каталог доступа"], responses=error_responses(404))
@@ -86,16 +86,17 @@ async def list_operations(pool: Pool, project_id: PathID, actor: Actor, limit: L
     )
 
 
-@router.get("/projects/{project_id}/permissions", operation_id="permission_list", response_model=Page[Permission])
+@router.get("/projects/{project_id}/permissions", operation_id="permission_list", response_model=Page[PermissionListItem])
 async def list_permissions(pool: Pool, project_id: PathID, actor: Actor, document_id: QueryID = None,
+                           role_id: QueryID = None,
                            limit: Limit = 50, offset: Offset = 0, sort: Literal["permission_id"] = "permission_id"):
     return await run(
-        pool, lambda conn: service.list_permissions(conn, actor, project_id, document_id, limit, offset, sort),
+        pool, lambda conn: service.list_permissions(conn, actor, project_id, document_id, role_id, limit, offset, sort),
         read_only=True,
     )
 
 
-@router.get("/projects/{project_id}/roles", operation_id="role_list", response_model=Page[ProjectRole])
+@router.get("/projects/{project_id}/roles", operation_id="role_list", response_model=Page[RoleListItem])
 async def list_roles(pool: Pool, project_id: PathID, actor: Actor, limit: Limit = 50, offset: Offset = 0,
                      sort: Literal["role_id", "name"] = "role_id"):
     return await run(

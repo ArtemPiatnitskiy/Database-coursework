@@ -37,19 +37,19 @@ ROLLBACK;
 
 -- TRACE 02 rename_employee
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT rename_employee(2, 10000, 'Трассировка auto_explain: новое ФИО');
+CALL rename_employee(2, 10000, 'Трассировка auto_explain: новое ФИО');
 ROLLBACK;
 
 -- TRACE 03 delete_employee: проектный администратор
 -- Сотрудник 5210 администрирует проект 1.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_employee(2, 5210);
+CALL delete_employee(2, 5210);
 ROLLBACK;
 
 -- TRACE 04 delete_employee: глобальный администратор
 -- Сотрудник 2: действующий системный администратор.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_employee(1, 2);
+CALL delete_employee(1, 2);
 ROLLBACK;
 
 -- TRACE 05 create_project
@@ -59,18 +59,18 @@ ROLLBACK;
 
 -- TRACE 06 rename_project
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT rename_project(2, 1, 'Трассировка auto_explain: новое название');
+CALL rename_project(2, 1, 'Трассировка auto_explain: новое название');
 ROLLBACK;
 
 -- TRACE 07 delete_project: заполненный проект
 -- Проект 1: 5000 участий и десять проектных административных назначений.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_project(2, 1);
+CALL delete_project(2, 1);
 ROLLBACK;
 
 -- TRACE 08 delete_project: пустой проект
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_project(2, 191);
+CALL delete_project(2, 191);
 ROLLBACK;
 
 -- TRACE 09 add_project_member
@@ -92,24 +92,24 @@ ROLLBACK;
 
 -- TRACE 12 revoke_admin_role: проектное назначение
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT revoke_admin_role(2, 180003);
+CALL revoke_admin_role(2, 180003);
 ROLLBACK;
 
 -- TRACE 13 revoke_admin_role: глобальное назначение
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT revoke_admin_role(1, 2);
+CALL revoke_admin_role(1, 2);
 ROLLBACK;
 
 -- TRACE 14 remove_project_member: обычный участник
 -- Участие 11: сотрудник 5220 в проекте 1; исключает администратор этого проекта.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT remove_project_member(5210, 1, 11);
+CALL remove_project_member(5210, 1, 11);
 ROLLBACK;
 
 -- TRACE 15 remove_project_member: администратор проекта
 -- Участие 1: сотрудник 5210 в проекте 1; исключает системный администратор.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT remove_project_member(2, 1, 1);
+CALL remove_project_member(2, 1, 1);
 ROLLBACK;
 
 -- TRACE 16 get_admin_assignments

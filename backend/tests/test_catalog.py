@@ -1,7 +1,7 @@
 import psycopg
 import pytest
 
-from conftest import SQL_SRC
+from conftest import ROLE_SQL, SQL_SRC
 
 
 def test_role_create_and_replace_save_actual_changes_with_basis(role_catalog):
@@ -103,7 +103,7 @@ def test_catalog_delete_cascades_and_rolls_back_on_audit_failure(role_catalog, a
     read, edit = (permissions[own, name] for name in ("read", "edit"))
     foreign_read = permissions[foreign, "read"]
     with psycopg.connect(dsn) as conn:
-        for filename in ("helpers.sql", "requests.sql", "audit.sql"):
+        for filename in ROLE_SQL:
             conn.execute((SQL_SRC / "role_requests" / filename).read_text(encoding="utf-8-sig"))
 
     def create_role(project_id, headers, permission_id):
@@ -263,7 +263,7 @@ def test_catalog_lists_with_project_scope_and_shared_operations(api, project_sco
     own, foreign = project_scope
     manager, system, plain = (api_headers(actor) for actor in ("project", "system", "plain"))
     with psycopg.connect(dsn) as conn:
-        for path in ("views/view2.sql", "functions/02_validation_trigger.sql"):
+        for path in ("document_access/views/view2.sql", "document_access/triggers/02_validation_trigger.sql"):
             conn.execute((SQL_SRC / path).read_text(encoding="utf-8-sig"))
         documents = {}
         for project_id, name in ((own, "Zebra"), (own, "Alpha"), (foreign, "Foreign")):
@@ -305,17 +305,27 @@ def test_catalog_lists_with_project_scope_and_shared_operations(api, project_sco
     assert page(foreign, "operations", system, sort="name")["items"] == expected_operations
     assert page(own, "permissions", manager, document_id=documents["Alpha"])["items"] == [{
         "permission_id": permissions["Alpha"], "project_id": own, "document_id": documents["Alpha"],
-        "operation_id": operations["read"],
+        "operation_id": operations["read"], "operation_name": "read", "document_name": "Alpha",
     }]
     assert page(own, "permissions", manager, document_id=documents["Foreign"])["total"] == 0
+    def details(project, name, operation):
+        return {"project_id": project, "document_id": documents[name], "document_name": name,
+                "permission_id": permissions[name], "operation_id": operations[operation], "operation_name": operation}
+
+    assert page(own, "permissions", manager, role_id=roles["Empty"])["total"] == 0
+    assert page(own, "permissions", manager, role_id=roles["Foreign reader"])["total"] == 0
+    assert page(own, "permissions", manager, role_id=roles["Writer"], offset=1, limit=1)["items"] == [
+        details(own, "Zebra", "edit")
+    ]
     assert page(own, "roles", manager, sort="name")["items"] == [
-        {"role_id": roles["Empty"], "project_id": own, "name": "Empty", "permission_ids": []},
+        {"role_id": roles["Empty"], "project_id": own, "name": "Empty", "permission_ids": [], "permissions": []},
         {"role_id": roles["Writer"], "project_id": own, "name": "Writer",
+         "permissions": [details(own, "Alpha", "read"), details(own, "Zebra", "edit")],
          "permission_ids": sorted([permissions["Alpha"], permissions["Zebra"]])},
     ]
     assert page(foreign, "roles", system)["items"] == [
         {"role_id": roles["Foreign reader"], "project_id": foreign, "name": "Foreign reader",
-         "permission_ids": [permissions["Foreign"]]},
+         "permission_ids": [permissions["Foreign"]], "permissions": [details(foreign, "Foreign", "read")]},
     ]
 
     paths = client.get("/openapi.json").json()["paths"]

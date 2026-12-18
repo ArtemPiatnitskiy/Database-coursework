@@ -201,7 +201,7 @@ def test_concurrent_global_grant_cannot_be_bypassed_by_employee_deletion(api_hea
         })
         assert grant.status_code == 201
         with pytest.raises(psycopg.errors.SerializationFailure):
-            first.execute("SELECT delete_employee(%s, %s)", (people["system"], people["plain"]))
+            first.execute("CALL delete_employee(%s, %s)", (people["system"], people["plain"]))
         first.rollback()
     retry = client.delete(f"/employees/{people['plain']}", headers=api_headers("system"))
     assert retry.status_code == 403

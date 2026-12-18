@@ -1,4 +1,4 @@
--- Сначала выполнить database/src/functions/employees/rename_employee.sql.
+-- Сначала выполнить database/src/administration/procedures/employees/rename_employee.sql.
 -- По исходным данным: сотрудник 1 — superadmin, сотрудник 2 — system_admin.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно; после ошибки выполнить ROLLBACK.
 -- В случаях 3–13 ожидаются ошибки. Счётчик identity аудита при откате не возвращается.
@@ -24,14 +24,14 @@ INSERT INTO admin_assignments (admin_assignment_id, employee_id, admin_role_id, 
 OVERRIDING SYSTEM VALUE
 VALUES (-601, -601, 1, -601);
 
-SELECT rename_employee(1, -601, 'Проверка изменения ФИО: от суперадминистратора');
+CALL rename_employee(1, -601, 'Проверка изменения ФИО: от суперадминистратора');
 SELECT employee_id, full_name FROM employees WHERE employee_id = -601;
 
-SELECT rename_employee(2, -601, 'Проверка изменения ФИО: от системного администратора');
+CALL rename_employee(2, -601, 'Проверка изменения ФИО: от системного администратора');
 SELECT employee_id, full_name FROM employees WHERE employee_id = -601;
 
-SELECT rename_employee(2, -601, 'Проверка изменения ФИО: от системного администратора');
-SELECT rename_employee(2, -601, 'Проверка изменения ФИО: тёзка');
+CALL rename_employee(2, -601, 'Проверка изменения ФИО: от системного администратора');
+CALL rename_employee(2, -601, 'Проверка изменения ФИО: тёзка');
 
 -- Ожидаются два сотрудника с одинаковым ФИО и разными ID.
 SELECT employee_id, full_name FROM employees
@@ -62,10 +62,10 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: границы длины');
 
-SELECT rename_employee(1, -601, 'Я');
+CALL rename_employee(1, -601, 'Я');
 SELECT char_length(full_name) AS name_length FROM employees WHERE employee_id = -601;
 
-SELECT rename_employee(1, -601, repeat('Ж', 256));
+CALL rename_employee(1, -601, repeat('Ж', 256));
 SELECT char_length(full_name) AS name_length FROM employees WHERE employee_id = -601;
 
 -- Ожидаемые длины в двух результатах: 1 и 256.
@@ -89,7 +89,7 @@ INSERT INTO admin_assignments (admin_assignment_id, employee_id, admin_role_id, 
 OVERRIDING SYSTEM VALUE
 VALUES (-601, -601, 1, -601);
 
-SELECT rename_employee(-601, -601, 'Проверка изменения ФИО: запрещённое изменение');
+CALL rename_employee(-601, -601, 'Проверка изменения ФИО: запрещённое изменение');
 
 ROLLBACK;
 
@@ -100,7 +100,7 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: обычный сотрудник');
 
-SELECT rename_employee(-601, -601, 'Проверка изменения ФИО: запрещённое изменение');
+CALL rename_employee(-601, -601, 'Проверка изменения ФИО: запрещённое изменение');
 
 ROLLBACK;
 
@@ -111,7 +111,7 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: неизвестный автор');
 
-SELECT rename_employee(-999999, -601, 'Проверка изменения ФИО: новое имя');
+CALL rename_employee(-999999, -601, 'Проверка изменения ФИО: новое имя');
 
 ROLLBACK;
 
@@ -122,7 +122,7 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: автор NULL');
 
-SELECT rename_employee(NULL, -601, 'Проверка изменения ФИО: новое имя');
+CALL rename_employee(NULL, -601, 'Проверка изменения ФИО: новое имя');
 
 ROLLBACK;
 
@@ -130,7 +130,7 @@ ROLLBACK;
 -- Ожидаемый SQLSTATE: P0002.
 BEGIN;
 
-SELECT rename_employee(1, -999999, 'Проверка изменения ФИО: неизвестный сотрудник');
+CALL rename_employee(1, -999999, 'Проверка изменения ФИО: неизвестный сотрудник');
 
 ROLLBACK;
 
@@ -138,7 +138,7 @@ ROLLBACK;
 -- Ожидаемый SQLSTATE: P0002.
 BEGIN;
 
-SELECT rename_employee(1, NULL, 'Проверка изменения ФИО: сотрудник NULL');
+CALL rename_employee(1, NULL, 'Проверка изменения ФИО: сотрудник NULL');
 
 ROLLBACK;
 
@@ -149,7 +149,7 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: пустое значение');
 
-SELECT rename_employee(1, -601, '');
+CALL rename_employee(1, -601, '');
 
 ROLLBACK;
 
@@ -160,7 +160,7 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: пробелы');
 
-SELECT rename_employee(1, -601, '   ');
+CALL rename_employee(1, -601, '   ');
 
 ROLLBACK;
 
@@ -171,7 +171,7 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: ФИО NULL');
 
-SELECT rename_employee(1, -601, NULL);
+CALL rename_employee(1, -601, NULL);
 
 ROLLBACK;
 
@@ -182,7 +182,7 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: превышение длины');
 
-SELECT rename_employee(1, -601, repeat('Ж', 257));
+CALL rename_employee(1, -601, repeat('Ж', 257));
 
 ROLLBACK;
 
@@ -193,12 +193,12 @@ BEGIN;
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-601, 'Проверка изменения ФИО: исходное имя');
 
-SELECT rename_employee(1, -601, 'Проверка изменения ФИО: успешное изменение до ошибки');
+CALL rename_employee(1, -601, 'Проверка изменения ФИО: успешное изменение до ошибки');
 
 -- До ошибки видна строка с новым ФИО.
 SELECT employee_id, full_name FROM employees WHERE employee_id = -601;
 
-SELECT rename_employee(1, -601, '');
+CALL rename_employee(1, -601, '');
 
 ROLLBACK;
 

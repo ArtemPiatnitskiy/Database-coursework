@@ -1,7 +1,7 @@
--- Сначала установить соответствующую функцию и два административных триггера.
+-- Сначала установить соответствующую процедуру и два административных триггера.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно. После ошибки выполнить ROLLBACK.
 -- Отрицательные тестовые ID -701, -702, -703 и -799 должны быть свободны.
--- Справочник из schema.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
+-- Справочник из data/reference.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
 -- SET LOCAL нужен для аудита прямых INSERT при подготовке тестовых назначений.
 -- Все изменения откатываются; счётчики identity могут продвинуться.
 
@@ -43,7 +43,7 @@ VALUES (-701, -701, -701);
 SELECT count(*) AS project_before_1 FROM projects WHERE project_id = -701;
 SELECT count(*) AS membership_before_1 FROM project_members WHERE project_id = -701;
 
-SELECT delete_project(-701, -701);
+CALL delete_project(-701, -701);
 
 -- Рабочие строки удалённого проекта отсутствуют.
 SELECT count(*) AS project_0 FROM projects WHERE project_id = -701;
@@ -86,7 +86,7 @@ VALUES (-701, -701, -701);
 INSERT INTO admin_assignments (employee_id, admin_role_id, project_id)
 VALUES (-701, 1, -701);
 
-SELECT delete_project(-701, -701);
+CALL delete_project(-701, -701);
 
 ROLLBACK;
 
@@ -95,7 +95,7 @@ ROLLBACK;
 -- Ожидаемый SQLSTATE: 42501.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 
-SELECT delete_project(-799, -799);
+CALL delete_project(-799, -799);
 
 ROLLBACK;
 
@@ -114,7 +114,7 @@ VALUES (-701, 2);
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-701, 'Тест: проект');
 
-SELECT delete_project(-701, -701);
-SELECT delete_project(-701, -701);
+CALL delete_project(-701, -701);
+CALL delete_project(-701, -701);
 
 ROLLBACK;

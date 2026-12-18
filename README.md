@@ -63,7 +63,7 @@ PostgreSQL создаст базу при первом запуске с пус�
 
 #### Через DataGrip или DBeaver
 
-1. Выполните целиком [database/src/migrations/schema.sql](database/src/migrations/schema.sql).
+1. Выполните целиком [database/src/migrations/schema.sql](database/src/migrations/schema.sql), затем `database/src/data/reference.sql`, `database/src/administration/views/members/v_project_members_display.sql`, `database/src/administration/views/admins/v_admin_assignments_display.sql`, `database/src/administration/indexes/members.sql`, `database/src/document_access/indexes/documents.sql`.
 2. До установки триггеров один раз создайте первого сотрудника с глобальной ролью. Сохраните возвращённый `employee_id` для Keycloak.
 
 ```sql
@@ -83,14 +83,15 @@ RETURNING employee_id;
 
 | Порядок | Файлы |
 |---|---|
-| 1 | Все `.sql` из подпапок `functions/admins/`, `functions/employees/`, `functions/members/`, `functions/projects/` |
-| 2 | Все `.sql` из `queries/admins/`, `queries/audit/`, `queries/projects/` |
-| 3 | `triggers/admins/check_admin_assignment_project.sql`, `triggers/audit/audit_admin_assignment.sql` |
-| 4 | `views/view1.sql`, `views/view2.sql` |
-| 5 | `functions/01_access_functions.sql`, `functions/02_validation_trigger.sql`, `functions/03_audit.sql`, `functions/04_change_role_permission.sql` |
-| 6 | В `role_requests/` последовательно `helpers.sql`, `requests.sql`, `assignments.sql`, `audit.sql` |
+| 1 | Все `.sql` из предметных подпапок `administration/functions/` и `administration/procedures/` |
+| 2 | Все `.sql` из `administration/queries/admins/`, `administration/queries/audit/`, `administration/queries/projects/` |
+| 3 | `administration/triggers/admins/check_admin_assignment_project.sql`, `administration/triggers/audit/audit_admin_assignment.sql` |
+| 4 | `document_access/views/view1.sql`, `document_access/views/view2.sql` |
+| 5 | `document_access/functions/01_access_functions.sql`, `document_access/triggers/02_validation_trigger.sql`, `document_access/triggers/03_audit.sql`, `document_access/procedures/04_change_role_permission.sql` |
+| 6 | В psql выполнить role_requests/install.psql. В DataGrip открыть перечисленные в нём файлы по порядку. |
+| 7 | Для отчётов выполнить `role_requests/views/current.sql`, `role_requests/views/pending.sql` и `role_requests/views/monthly.sql` |
 
-Для отчётов о ролях после шага 6 выполните файлы из [views/roles](database/src/views/roles/), затем [indexes/roles.sql](database/src/indexes/roles.sql) один раз. После импорта новых данных обновите [месячную статистику](database/src/maintenance/refresh_monthly.sql). [Примеры запросов и параметры](database/src/queries.sql) запускаются через `psql -f` с указанием файла.
+После шага 7 один раз выполните [индексы ролей](database/src/role_requests/indexes/). После импорта новых данных обновите [месячную статистику](database/src/role_requests/maintenance/refresh_monthly.sql). [Примеры запросов и параметры](database/src/role_requests/queries/queries.sql) запускаются через `psql -f` с указанием файла.
 
 На Windows для отдельного файла доступна команда PowerShell `./scripts/dev-db.ps1 -Action run -File database/src/migrations/schema.sql`. Скрипты удаления и нагрузочные наборы в установку не входят.
 
@@ -106,6 +107,11 @@ RETURNING employee_id;
       sh -c 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
   }
   run_sql < database/src/migrations/schema.sql
+  run_sql < database/src/data/reference.sql
+  run_sql < database/src/administration/views/members/v_project_members_display.sql
+  run_sql < database/src/administration/views/admins/v_admin_assignments_display.sql
+  run_sql < database/src/administration/indexes/members.sql
+  run_sql < database/src/document_access/indexes/documents.sql
   run_sql <<'SQL'
 WITH first_employee AS (
     INSERT INTO employees (full_name)
@@ -118,11 +124,12 @@ FROM first_employee e CROSS JOIN admin_roles r
 WHERE r.code = 'superadmin'
 RETURNING employee_id;
 SQL
-  for file in database/src/{functions,queries,triggers}/*/*.sql \
-              database/src/views/view{1,2}.sql \
-              database/src/functions/0*.sql \
-              database/src/role_requests/{helpers,requests,assignments,audit}.sql \
-              database/src/views/roles/*.sql database/src/indexes/roles.sql
+  for file in database/src/administration/{functions,procedures,queries,triggers}/*/*.sql \
+              database/src/document_access/views/view{1,2}.sql \
+              database/src/document_access/{functions/01_access_functions,triggers/02_validation_trigger,triggers/03_audit,procedures/04_change_role_permission}.sql \
+              database/src/role_requests/{procedures/check_text,functions/helpers,functions/submit_role_request,procedures/requests,procedures/assignments,triggers/audit}.sql \
+              database/src/role_requests/views/{current,pending,monthly}.sql \
+              database/src/role_requests/indexes/*.sql
   do
     echo "$file"
     run_sql < "$file"
@@ -200,10 +207,12 @@ docker compose --env-file database/.env -f database/docker-compose.yaml logs --t
 
 | Путь                                 | Назначение                                                             |
 | ------------------------------------ | ---------------------------------------------------------------------- |
-| `database/src/migrations/schema.sql` | 15 таблиц, ключи, ограничения, справочники и два представления         |
-| `database/src/functions/`            | Изменение сотрудников, проектов, участий и административных назначений |
-| `database/src/queries/`              | Выборка назначений, их история и отчёт по проектам                     |
-| `database/src/triggers/`             | Проверка области назначения и административный аудит                   |
+| `database/src/migrations/schema.sql` | 15 таблиц, ключи и ограничения |
+| `database/src/data/reference.sql` | Начальное заполнение admin_roles и operations |
+| [database/src/](database/src/README.md) | Карта SQL и порядок установки |
+| database/src/administration/ | Сотрудники, проекты, участники и администраторы |
+| database/src/role_requests/ | Заявки и назначения проектных ролей |
+| database/src/document_access/ | Документы и разрешения |
 | `database/src/data/administration/`  | Учебное наполнение и адресная очистка                                  |
 | `database/src/migrations/`           | Начальная схема; отдельный скрипт снятия экспериментального индекса    |
 | `database/tests/year_data/`          | Три набора всех таблиц с историей за 2022–2026 годы                    |

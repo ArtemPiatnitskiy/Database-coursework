@@ -9,6 +9,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parents[1] / 'src'
+ROLES = SRC / 'role_requests'
 DATA = HERE.parent / 'year_data'
 CONTAINER = os.getenv('PG_CONTAINER', 'database-coursework-access-control-postgres')
 
@@ -30,9 +31,10 @@ def read(path):
 
 def setup(db):
     execute('postgres', f'CREATE DATABASE "{db}" TEMPLATE template0;')
-    files = [SRC / 'migrations/schema.sql']
-    for folder in ('functions', 'queries', 'triggers'):
-        files.extend(sorted((SRC / folder).glob('*/*.sql')))
+    files = [SRC / 'migrations/schema.sql', SRC / 'data/reference.sql',
+             SRC / 'administration/indexes/members.sql', SRC / 'document_access/indexes/documents.sql']
+    for folder in ('views', 'functions', 'procedures', 'queries', 'triggers'):
+        files.extend(sorted((SRC / 'administration' / folder).glob('*/*.sql')))
     execute(db, ''.join(map(read, files)))
     # Historical grants already have audit rows. Install role triggers after import.
     seed = ''.join(read(p) for p in sorted(DATA.glob('0*.sql')))
@@ -43,18 +45,21 @@ def setup(db):
         SET LOCAL seed.years = '5';
         """ + seed + 'COMMIT;')
     print('Validated five-year stress dataset', flush=True)
-    files = [SRC / 'views' / name for name in ('view1.sql', 'view2.sql', 'mv.sql')]
-    files.extend(sorted((SRC / 'functions').glob('0*.sql')))
-    files.extend(SRC / 'role_requests' / (name + '.sql')
-                 for name in ('helpers', 'requests', 'assignments', 'audit'))
-    files.extend(sorted((SRC / 'views/roles').glob('*.sql')))
+    docs = SRC / 'document_access'
+    files = [docs / 'views' / name for name in ('view1.sql', 'view2.sql', 'mv.sql')]
+    files.append(docs / 'indexes/monthly_permissions.sql')
+    for folder in ('functions', 'triggers', 'procedures'):
+        files.extend(sorted((docs / folder).glob('0*.sql')))
+    files.extend(ROLES / line.split()[1] for line in read(ROLES / 'install.psql').splitlines()
+                 if line.startswith(r'\ir '))
+    files.extend(sorted((ROLES / 'views').glob('*.sql')))
     execute(db, ''.join(map(read, files)) + 'VACUUM ANALYZE;')
     print('Installed integrated SQL and updated statistics', flush=True)
 
 
 def cases():
-    views = SRC / 'queries/roles/examples'
-    reports = SRC / 'reports/roles'
+    views = ROLES / 'queries/examples'
+    reports = ROLES / 'reports'
     params = """\\set project_id 1
 \\set page_size 20
 \\set employee_id 8
@@ -76,7 +81,7 @@ def cases():
 def measure(db):
     out = Path('tmp') / db
     out.mkdir(parents=True, exist_ok=True)
-    indexes = read(SRC / 'indexes/roles.sql')
+    indexes = ''.join(read(p) for p in sorted((ROLES / 'indexes').glob('*.sql')))
     if execute(db, "SELECT to_regclass('role_requests_pending_by_role');").strip():
         raise ValueError('Indexes already installed. Use setup with a fresh name.')
     execute(db, read(HERE / 'check.sql'))
@@ -126,7 +131,7 @@ def measure(db):
             r'Execution Time: ([0-9.]+)', times)[1:])), flush=True)
         (out / 'summary.csv').write_text('\n'.join(summary) + '\n')
         # One statement per transaction. Rotate projects across all size classes.
-        query = read(SRC / 'queries/roles/examples/pending.sql').replace(':page_size', '20')
+        query = read(ROLES / 'queries/examples/pending.sql').replace(':page_size', '20')
         script = '\\set project_id random(1,4000)\n' + query
         output = client(db, ['pgbench', '-n', '-c', '4', '-j', '2', '-T', '10',
                              '--random-seed=18', '-f', '-'], script)

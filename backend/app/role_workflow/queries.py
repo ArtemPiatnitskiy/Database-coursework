@@ -17,14 +17,21 @@ ASSIGNMENT_ORDER = {
 REQUEST_SELECT = """
     SELECT rr.request_id, pm.project_id, rr.member_id, rr.role_id, rr.status,
            rr.submitted_at, rr.reason, rr.decided_at, rr.decided_by_employee_id,
-           rr.decided_by_name, rr.comment
+           rr.decided_by_name, rr.comment, pm.employee_id, e.full_name, pr.name AS role_name, p.name AS project_name
     FROM role_requests rr JOIN project_members pm USING (member_id)
+    JOIN employees e ON e.employee_id = pm.employee_id
+    JOIN project_roles pr ON pr.role_id = rr.role_id AND pr.project_id = pm.project_id
+    JOIN projects p ON p.project_id = pm.project_id
 """
 
 
 ASSIGNMENT_SELECT = """
-    SELECT assignment_id, pm.project_id, ra.member_id, role_id, assigned_at, source_request_id
+    SELECT assignment_id, pm.project_id, ra.member_id, ra.role_id, ra.assigned_at, ra.source_request_id,
+           pm.employee_id, e.full_name, pr.name AS role_name, p.name AS project_name
     FROM role_assignments ra JOIN project_members pm USING (member_id)
+    JOIN employees e ON e.employee_id = pm.employee_id
+    JOIN project_roles pr ON pr.role_id = ra.role_id AND pr.project_id = pm.project_id
+    JOIN projects p ON p.project_id = pm.project_id
 """
 
 

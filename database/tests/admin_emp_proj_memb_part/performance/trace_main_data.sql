@@ -36,17 +36,17 @@ ROLLBACK;
 
 -- TRACE 02 rename_employee
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT rename_employee(2, 40000, 'Трассировка auto_explain: новое ФИО');
+CALL rename_employee(2, 40000, 'Трассировка auto_explain: новое ФИО');
 ROLLBACK;
 
 -- TRACE 03 delete_employee: проектный администратор
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_employee(2, 3);
+CALL delete_employee(2, 3);
 ROLLBACK;
 
 -- TRACE 04 delete_employee: глобальный администратор
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_employee(1, 2);
+CALL delete_employee(1, 2);
 ROLLBACK;
 
 -- TRACE 05 create_project
@@ -56,18 +56,18 @@ ROLLBACK;
 
 -- TRACE 06 rename_project
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT rename_project(2, 1, 'Трассировка auto_explain: новое название');
+CALL rename_project(2, 1, 'Трассировка auto_explain: новое название');
 ROLLBACK;
 
 -- TRACE 07 delete_project: заполненный проект
 -- Проект 1: 2000 участий и пять проектных администраторов.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_project(2, 1);
+CALL delete_project(2, 1);
 ROLLBACK;
 
 -- TRACE 08 delete_project: пустой проект
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_project(2, 191);
+CALL delete_project(2, 191);
 ROLLBACK;
 
 -- TRACE 09 add_project_member
@@ -90,24 +90,24 @@ ROLLBACK;
 -- TRACE 12 revoke_admin_role: проектное назначение
 -- Назначение 103: сотрудник 3, проект 1.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT revoke_admin_role(2, 103);
+CALL revoke_admin_role(2, 103);
 ROLLBACK;
 
 -- TRACE 13 revoke_admin_role: глобальное назначение
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT revoke_admin_role(1, 2);
+CALL revoke_admin_role(1, 2);
 ROLLBACK;
 
 -- TRACE 14 remove_project_member: обычный участник
 -- Участие 6: сотрудник 8 в проекте 1.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT remove_project_member(3, 1, 6);
+CALL remove_project_member(3, 1, 6);
 ROLLBACK;
 
 -- TRACE 15 remove_project_member: администратор проекта
 -- Участие 1: сотрудник 3 в проекте 1.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT remove_project_member(2, 1, 1);
+CALL remove_project_member(2, 1, 1);
 ROLLBACK;
 
 -- TRACE 16 get_admin_assignments

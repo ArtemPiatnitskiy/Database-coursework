@@ -30,7 +30,7 @@ BEGIN
     FOR item IN SELECT * FROM seed_admin_lifecycle WHERE assignment_id > 1 ORDER BY assignment_id LOOP
         new_id := grant_admin_role(1, item.employee_id, item.code, item.project_id);
         IF new_id <> item.assignment_id THEN RAISE EXCEPTION 'Неожиданный ID назначения'; END IF;
-        IF item.revoked_at IS NOT NULL THEN PERFORM revoke_admin_role(1, new_id); END IF;
+        IF item.revoked_at IS NOT NULL THEN CALL revoke_admin_role(1, new_id); END IF;
     END LOOP;
 END;
 $$;

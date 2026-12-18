@@ -15,6 +15,8 @@ class DocumentContent(BaseModel):
 
 
 class EffectivePermission(BaseModel):
+    project_name: str
+    document_name: str
     project_id: ID
     document_id: ID
     operation: Literal["read", "edit"]

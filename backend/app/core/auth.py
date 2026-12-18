@@ -8,7 +8,7 @@ from fastapi.security import OAuth2AuthorizationCodeBearer
 from jwt.exceptions import PyJWKClientConnectionError
 
 MAX_ID = 9_007_199_254_740_991
-ISSUER = "http://127.0.0.1:8080/realms/access-control"
+ISSUER = os.getenv("KEYCLOAK_ISSUER", "http://127.0.0.1:8080/realms/access-control")
 OIDC = f"{ISSUER}/protocol/openid-connect"
 JWKS_URL = os.getenv("KEYCLOAK_JWKS_URL", f"{OIDC}/certs")
 AUDIENCE = "access-control-api"

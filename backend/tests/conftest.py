@@ -17,6 +17,10 @@ from app.core.auth import AUDIENCE, CLIENT_ID, ISSUER
 from main import app
 
 SQL_SRC = Path(__file__).resolve().parents[2] / "database" / "src"
+ROLE_SQL = tuple(
+    line.split()[1] for line in (SQL_SRC / "role_requests/install.psql").read_text().splitlines()
+    if line.startswith("\\ir ")
+)
 
 
 def async_dsn(dsn):
@@ -83,9 +87,17 @@ def prepared_db(test_dsn):
         control.execute(sql.SQL("CREATE SCHEMA {}").format(schema_name))
         try:
             with psycopg.connect(dsn, autocommit=True, row_factory=dict_row) as conn:
-                conn.execute((SQL_SRC / "migrations" / "schema.sql").read_text(encoding="utf-8-sig"))
-                for directory in ("triggers", "functions", "queries"):
-                    for path in sorted((SQL_SRC / directory).glob("*/*.sql")):
+                for filename in (
+                    "migrations/schema.sql",
+                    "data/reference.sql",
+                    "administration/views/members/v_project_members_display.sql",
+                    "administration/views/admins/v_admin_assignments_display.sql",
+                    "administration/indexes/members.sql",
+                    "document_access/indexes/documents.sql",
+                ):
+                    conn.execute((SQL_SRC / filename).read_text(encoding="utf-8-sig"))
+                for directory in ("triggers", "functions", "procedures", "queries"):
+                    for path in sorted((SQL_SRC / "administration" / directory).glob("*/*.sql")):
                         conn.execute(path.read_text(encoding="utf-8-sig"))
                 with conn.transaction():
                     people = {}
@@ -151,9 +163,9 @@ def role_catalog(api, project_scope, api_headers):
     own, foreign = project_scope
     admin = api_headers("project")
     with psycopg.connect(dsn) as conn:
-        for path in ("views/view1.sql", "views/view2.sql", "functions/01_access_functions.sql",
-                     "functions/02_validation_trigger.sql",
-                     "functions/03_audit.sql", "functions/04_change_role_permission.sql"):
+        for path in ("document_access/views/view1.sql", "document_access/views/view2.sql", "document_access/functions/01_access_functions.sql",
+                     "document_access/triggers/02_validation_trigger.sql",
+                     "document_access/triggers/03_audit.sql", "document_access/procedures/04_change_role_permission.sql"):
             conn.execute((SQL_SRC / path).read_text(encoding="utf-8-sig"))
         operations = dict(conn.execute("SELECT name, operation_id FROM operations").fetchall())
     permissions = {}

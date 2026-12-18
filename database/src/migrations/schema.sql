@@ -30,11 +30,6 @@ CREATE TABLE project_members
 			ON DELETE CASCADE
 );
 
-CREATE VIEW v_project_members_display AS
-SELECT m.member_id, m.project_id, m.employee_id, e.full_name
-FROM project_members m
-JOIN employees e USING (employee_id);
-
 CREATE TABLE admin_roles (
     admin_role_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     code varchar(20) NOT NULL,
@@ -43,12 +38,6 @@ CREATE TABLE admin_roles (
         code IN ('project_admin', 'system_admin', 'superadmin')
     )
 );
-
-INSERT INTO admin_roles (code) VALUES
-    ('project_admin'),
-    ('system_admin'),
-    ('superadmin');
-
 
 CREATE TABLE admin_assignments (
     admin_assignment_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -74,14 +63,6 @@ CREATE TABLE admin_assignments (
             ON DELETE CASCADE
 );
 
-CREATE VIEW v_admin_assignments_display AS
-SELECT a.admin_assignment_id, a.employee_id, r.code AS admin_role, a.project_id, a.assigned_at,
-       e.full_name, p.name AS project_name
-FROM admin_assignments a
-JOIN admin_roles r USING (admin_role_id)
-JOIN employees e USING (employee_id)
-LEFT JOIN projects p USING (project_id);
-
 CREATE TABLE documents (
     document_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     project_id bigint NOT NULL,
@@ -98,8 +79,6 @@ CREATE TABLE operations (
     CONSTRAINT operations_name_not_empty CHECK (btrim(name) <> ''),
     CONSTRAINT operations_name_unique UNIQUE (name)
 );
-
-INSERT INTO operations (name) VALUES ('read'), ('edit');
 
 CREATE TABLE permissions (
     permission_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -173,7 +152,6 @@ CREATE TABLE role_assignments (
     CONSTRAINT role_assignments_source_fk FOREIGN KEY (source_request_id)
         REFERENCES role_requests (request_id) ON UPDATE RESTRICT ON DELETE CASCADE
 );
-
 
 CREATE TABLE role_assignment_audit (
     audit_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

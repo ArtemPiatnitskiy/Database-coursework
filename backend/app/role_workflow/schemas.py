@@ -35,7 +35,14 @@ class DecisionInput(Input):
         return self
 
 
-class RoleRequest(BaseModel):
+class MemberRole(BaseModel):
+    employee_id: ID
+    full_name: str
+    role_name: str
+    project_name: str
+
+
+class RoleRequest(MemberRole):
     request_id: ID
     project_id: ID
     member_id: ID
@@ -49,7 +56,7 @@ class RoleRequest(BaseModel):
     comment: str | None
 
 
-class RoleAssignment(BaseModel):
+class RoleAssignment(MemberRole):
     assignment_id: ID
     project_id: ID
     member_id: ID

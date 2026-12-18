@@ -27,7 +27,7 @@ class AccountQueries:
         return await self.employee(employee_id)
 
     async def rename_employee(self, actor, employee_id, name):
-        await self.conn.execute("SELECT rename_employee($1, $2, $3)", actor, employee_id, name)
+        await self.conn.execute("CALL rename_employee($1, $2, $3)", actor, employee_id, name)
         return await self.employee(employee_id)
 
     async def employee(self, employee_id):
@@ -39,7 +39,7 @@ class AccountQueries:
         return await self.project(project_id)
 
     async def rename_project(self, actor, project_id, name):
-        await self.conn.execute("SELECT rename_project($1, $2, $3)", actor, project_id, name)
+        await self.conn.execute("CALL rename_project($1, $2, $3)", actor, project_id, name)
         return await self.project(project_id)
 
     async def project(self, project_id):
@@ -64,16 +64,16 @@ class AccountQueries:
         return AdminAssignment.model_validate(dict(row))
 
     async def revoke_admin(self, actor, assignment_id):
-        await self.conn.execute("SELECT revoke_admin_role($1, $2)", actor, assignment_id)
+        await self.conn.execute("CALL revoke_admin_role($1, $2)", actor, assignment_id)
 
     async def delete_employee(self, actor, employee_id):
-        await self.conn.execute("SELECT delete_employee($1, $2)", actor, employee_id)
+        await self.conn.execute("CALL delete_employee($1, $2)", actor, employee_id)
 
     async def delete_project(self, actor, project_id):
-        await self.conn.execute("SELECT delete_project($1, $2)", actor, project_id)
+        await self.conn.execute("CALL delete_project($1, $2)", actor, project_id)
 
     async def remove_member(self, actor, project_id, member_id):
-        await self.conn.execute("SELECT remove_project_member($1, $2, $3)", actor, project_id, member_id)
+        await self.conn.execute("CALL remove_project_member($1, $2, $3)", actor, project_id, member_id)
 
     async def admin_scope(self, actor, project_id=None, *, any_project=False):
         scope = await self.conn.fetchrow(

@@ -26,7 +26,7 @@ WHERE name = 'Проверка уникальности названия про�
 
 -- 7. Адресная очистка: удалить только созданную в этом сценарии строку.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_project(1, project_id) FROM projects
+CALL delete_project(1, project_id) FROM projects
 WHERE name = 'Проверка уникальности названия проекта: конкуренция';
 COMMIT;
 
