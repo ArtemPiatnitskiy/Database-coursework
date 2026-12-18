@@ -1,4 +1,3 @@
--- Дата текущего назначения согласуется с последним событием grant.
 UPDATE admin_assignments a
 SET assigned_at = h.changed_at
 FROM (

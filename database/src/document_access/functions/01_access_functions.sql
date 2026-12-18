@@ -1,5 +1,3 @@
--- ФУНКЦИЯ ПРОВЕРКИ ДОСТУПА
--- Может ли проектная роль выполнить операцию над документом.
 CREATE OR REPLACE FUNCTION role_has_document_access(
     p_role_id bigint,
     p_document_id bigint,
@@ -23,7 +21,6 @@ AS $$
     );
 $$;
 
--- Суперадминистратору тоже нужна зарегистрированная пара «документ + операция».
 CREATE OR REPLACE FUNCTION employee_has_document_access(
     p_employee_id bigint,
     p_document_id bigint,

@@ -40,7 +40,6 @@ CREATE TABLE admin_assignments (
     admin_role_id bigint NOT NULL,
     project_id bigint,
     assigned_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    -- NULL-проект тоже участвует в уникальности: одно глобальное назначение сотрудника.
     CONSTRAINT admin_assignments_pair UNIQUE NULLS NOT DISTINCT (employee_id, project_id),
     CONSTRAINT admin_assignments_employee_fk FOREIGN KEY (employee_id)
         REFERENCES employees (employee_id) ON UPDATE RESTRICT ON DELETE CASCADE,
@@ -198,29 +197,5 @@ CREATE TABLE admin_assignment_audit (
     )
 );
 
-COMMENT ON TABLE employees IS 'Сотрудники организации';
-COMMENT ON TABLE projects IS 'Проекты организации';
-COMMENT ON TABLE project_members IS 'Участие сотрудников в проектах';
-COMMENT ON TABLE admin_roles IS 'Фиксированные административные роли';
-COMMENT ON TABLE admin_assignments IS 'Действующие административные назначения';
-COMMENT ON TABLE documents IS 'Текстовые документы проектов';
-COMMENT ON TABLE operations IS 'Общий справочник операций для всех проектов';
-COMMENT ON TABLE permissions IS 'Разрешения: документ и операция';
-COMMENT ON TABLE project_roles IS 'Проектные роли';
-COMMENT ON TABLE role_permissions IS 'Состав разрешений проектной роли';
-COMMENT ON TABLE role_requests IS 'Заявки участников на выдачу роли себе';
-COMMENT ON TABLE role_assignments IS 'Действующие назначения проектных ролей';
-COMMENT ON COLUMN role_requests.decided_by_employee_id IS 'Исторический ID автора решения; карточка автора может быть удалена';
-COMMENT ON COLUMN role_requests.decided_by_name IS 'Имя автора на момент решения';
-COMMENT ON TABLE role_assignment_audit IS 'Выдача и отзыв проектных ролей сотрудникам; самостоятельные исторические события без FK';
-COMMENT ON TABLE role_permission_audit IS 'Добавление и удаление разрешений в составе проектной роли, а не создание справочной пары документ–операция';
-COMMENT ON TABLE admin_assignment_audit IS 'Выдача и отзыв административных полномочий: проектных и глобальных; без FK';
-COMMENT ON COLUMN role_assignment_audit.basis_request_id IS 'Исторический ID заявки только для выдачи, без FK; текст основания сохраняется в basis даже при наличии заявки';
-COMMENT ON COLUMN role_assignment_audit.basis IS 'Обязательное историческое основание: текст решения по заявке либо причина прямой выдачи/отзыва, в том числе каскадного';
-COMMENT ON COLUMN role_permission_audit.document_id IS 'Исторический ID документа без FK; сохраняется в событии независимо от удаления строки permissions';
-COMMENT ON COLUMN role_permission_audit.operation_id IS 'Исторический ID операции без FK; вместе с document_id задаёт затронутое разрешение без дублирующего permission_id';
-COMMENT ON COLUMN role_permission_audit.action IS 'grant — разрешение добавлено в роль; revoke — удалено из роли';
-COMMENT ON COLUMN admin_assignment_audit.admin_role_code IS 'Фиксированный смысловой код: project_admin, system_admin или superadmin; admin_role_id не дублируется';
-COMMENT ON COLUMN admin_assignment_audit.project_id IS 'Исторический проект для project_admin; NULL для system_admin и superadmin';
 
 COMMIT;

@@ -1,6 +1,3 @@
--- MATERIALIZED VIEW. Помесячная динамика изменений состава ролей по каждому проекту.
--- Показывает, в каких проектах матрица доступа уже устоялась (нули),
--- а в каких права продолжают массово выдавать и отзывать из месяца в месяц
 DROP MATERIALIZED VIEW IF EXISTS mv_project_monthly_permission_churn;
 
 CREATE MATERIALIZED VIEW mv_project_monthly_permission_churn AS
@@ -13,9 +10,9 @@ WITH audit_with_project AS (
         a.document_id,
         a.actor_employee_id
     FROM role_permission_audit a
-    LEFT JOIN project_roles pr ON pr.role_id = a.role_id -- пытаемся найти проект в его ролях
-    LEFT JOIN documents d ON d.document_id = a.document_id -- если роль удалили, то ищем через документ
-    WHERE coalesce(pr.project_id, d.project_id) IS NOT NULL -- если все удалено - отбрасываем запись
+    LEFT JOIN project_roles pr ON pr.role_id = a.role_id
+    LEFT JOIN documents d ON d.document_id = a.document_id
+    WHERE coalesce(pr.project_id, d.project_id) IS NOT NULL
 ),
 bounds AS (
     SELECT
@@ -26,15 +23,13 @@ bounds AS (
         coalesce(
             max(month_start),
             date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow')::date
-        ) AS max_month -- если таблица аудита пуста, то подставляем текущую дату
+        ) AS max_month
     FROM audit_with_project
 ),
 months AS (
     SELECT gs::date AS month_start
-    FROM bounds b -- сетка месяцев, чтобы не было дыр, когда в проекте ничего не менялось
+    FROM bounds b
     CROSS JOIN LATERAL generate_series(b.min_month, b.max_month, interval '1 month') AS gs
-	-- Функция создает таблицу из одного столбца
-	-- С LATERAL функция может обращаться к колонкам таблицы слева
 ),
 monthly_agg AS (
     SELECT
@@ -68,8 +63,7 @@ CROSS JOIN months m
 LEFT JOIN monthly_agg ma
     ON ma.project_id = p.project_id
    AND ma.month_start = m.month_start
-WITH DATA; -- наполнить представление данными в момент создания
--- Выводит информацию по месяцам по первому проекту
+WITH DATA;
 SELECT *
 FROM mv_project_monthly_permission_churn
 WHERE project_id = 1

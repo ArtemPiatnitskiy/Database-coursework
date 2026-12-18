@@ -1,5 +1,3 @@
--- 285 действующих проектных администраторов.
--- Проекты 186..190 с участниками, но без своего администратора.
 WITH candidates AS (
     SELECT employee_id, project_id,
            row_number() OVER (PARTITION BY project_id ORDER BY member_id) AS position

@@ -1,4 +1,3 @@
--- Показывает наличие межпроектных связей и дублирование ролей
 WITH cross_project_links AS (
     SELECT
         pr.project_id,
@@ -10,7 +9,7 @@ WITH cross_project_links AS (
     JOIN project_roles pr ON pr.role_id = rp.role_id
     JOIN permissions perm ON perm.permission_id = rp.permission_id
     JOIN documents d ON d.document_id = perm.document_id
-    WHERE pr.project_id <> d.project_id -- не совпадение id проекта в ролях проекта и доке
+    WHERE pr.project_id <> d.project_id
 ),
 role_permission_sets AS (
     SELECT
@@ -19,7 +18,6 @@ role_permission_sets AS (
         pr.name AS role_name,
         count(rp.permission_id) AS perm_count,
         array_agg(rp.permission_id ORDER BY rp.permission_id) AS perm_ids
-		-- для каждой роли список ее разрешений
     FROM project_roles pr
     JOIN role_permissions rp ON rp.role_id = pr.role_id
     GROUP BY pr.project_id, pr.role_id, pr.name
@@ -32,7 +30,7 @@ SELECT
     format('permission_id=%s относится к проекту %s', permission_id, document_project_id) AS details
 FROM cross_project_links
 
-UNION ALL -- оставляем дубликаты, если есть
+UNION ALL
 
 SELECT
     'duplicate_role_permissions' AS issue_type,

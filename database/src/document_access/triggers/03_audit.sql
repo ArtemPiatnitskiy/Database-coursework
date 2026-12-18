@@ -1,9 +1,3 @@
--- АУДИТ СОСТАВА ПРАВ ПРОЕКТНЫХ РОЛЕЙ
--- 1. Безопасное каскадное удаление: удаляем детей до родителя
--- Удаляет дочерние role_permissions, пока строка permissions ещё существует.
--- Это нужно, чтобы аудит-триггер при каскадном удалении (documents,
--- projects, operations) смог прочитать document_id и operation_id.
--- Без этого INSERT в role_permission_audit падает с 23502.
 CREATE OR REPLACE FUNCTION trg_permissions_predelete_role_permissions()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -21,10 +15,6 @@ CREATE TRIGGER permissions_predelete_role_permissions_trg
     FOR EACH ROW
     EXECUTE FUNCTION trg_permissions_predelete_role_permissions();
 
--- 2. Автоматическая запись grant/revoke в role_permission_audit.
--- Требует контекст app.actor_employee_id и app.audit_basis 
--- (его выставляет процедура change_role_permission или сама транзакция).
--- Режим app.audit_maintenance = 'on' отключает запись на время очистки.
 CREATE OR REPLACE FUNCTION trg_role_permissions_audit()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -39,12 +29,10 @@ DECLARE
     v_op_id bigint;
     v_action text;
 BEGIN
-    -- При очистка данных (delete_*.sql) события в аудит не пишутся
     IF v_maintenance IN ('on', 'true', '1') THEN
         RETURN NULL;
     END IF;
 
-    -- Защита от обхода аудита прямым INSERT/DELETE без указания инициатора
     IF v_actor_raw IS NULL OR v_basis IS NULL THEN
         RAISE EXCEPTION 'Операция отклонена: не задан контекст аудита (app.actor_employee_id, app.audit_basis)'
             USING ERRCODE = 'P0001';
@@ -91,8 +79,6 @@ CREATE TRIGGER role_permissions_audit_trg
     FOR EACH ROW
     EXECUTE FUNCTION trg_role_permissions_audit();
 
--- 3. Защита журнала аудита от изменения и удаления
--- UPDATE запрещён всегда, DELETE - только в режиме 'on'.
 CREATE OR REPLACE FUNCTION trg_forbid_audit_modification()
 RETURNS trigger
 LANGUAGE plpgsql

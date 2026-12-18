@@ -1,7 +1,3 @@
--- ТРИГГЕР ВАЛИДАЦИИ role_permissions
--- Не даёт привязать к проектной роли разрешение из чужого проекта
--- (документ и роль должны быть в одном проекте) и запрещает UPDATE связки:
--- изменить право можно только через удаление старой связи и создание новой.
 CREATE OR REPLACE FUNCTION trg_role_permissions_validate()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -10,15 +6,13 @@ DECLARE
     v_role_project_id bigint;
     v_doc_project_id bigint;
 BEGIN
-    IF TG_OP = 'UPDATE' THEN -- системная переменная
+    IF TG_OP = 'UPDATE' THEN
         RAISE EXCEPTION 'Обновление role_permissions запрещено: удалите старую связь и создайте новую'
             USING ERRCODE = '23514';
     END IF;
-	-- Узнаем проект роли
     SELECT project_id INTO v_role_project_id
     FROM project_roles
     WHERE role_id = NEW.role_id;
-	-- Узнаем проект документа
     SELECT d.project_id INTO v_doc_project_id
     FROM permissions p
     JOIN documents d ON d.document_id = p.document_id

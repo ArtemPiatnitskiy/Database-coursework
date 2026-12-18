@@ -1,6 +1,3 @@
--- Документы, которые доступны только для чтения.
--- Бизнес-вопрос: какие документы никто не может редактировать, хотя читать
--- их можно? Это кандидаты на выдачу права edit, иначе документ застревает
 SELECT DISTINCT
     p.project_id,
     p.name AS project_name,
@@ -13,7 +10,7 @@ JOIN permissions perm_read
     ON perm_read.document_id = d.document_id
 JOIN operations o_read
     ON o_read.operation_id = perm_read.operation_id
-   AND o_read.name = 'read' -- берем те, у которых есть операция read
+   AND o_read.name = 'read'
 JOIN role_permissions rp_read
     ON rp_read.permission_id = perm_read.permission_id
 JOIN project_roles pr_read

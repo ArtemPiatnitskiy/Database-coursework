@@ -1,8 +1,3 @@
--- Только access_control_main_vlad: 40000 сотрудников, 200 проектов, 65000 участий.
--- Выполнять целиком в одном подключении от vlad (локальный суперпользователь).
--- После ошибки выполнить ROLLBACK. Все изменения откатываются, identity продвигается.
--- Сохранение полных логов: python scripts/trace_vlad.py --profile main
-
 LOAD 'auto_explain';
 SET application_name = 'vlad_auto_explain_main';
 SET client_min_messages = log;
@@ -29,100 +24,74 @@ SELECT 'TRACE_BACKEND_PID=' || pg_backend_pid();
 SELECT 'TRACE_DATABASE=' || current_database();
 SET auto_explain.log_min_duration = 0;
 
--- TRACE 01 create_employee
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SELECT create_employee(2, 'Трассировка auto_explain: сотрудник');
 ROLLBACK;
 
--- TRACE 02 rename_employee
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL rename_employee(2, 40000, 'Трассировка auto_explain: новое ФИО');
 ROLLBACK;
 
--- TRACE 03 delete_employee: проектный администратор
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL delete_employee(2, 3);
 ROLLBACK;
 
--- TRACE 04 delete_employee: глобальный администратор
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL delete_employee(1, 2);
 ROLLBACK;
 
--- TRACE 05 create_project
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SELECT create_project(2, 'Трассировка auto_explain: проект');
 ROLLBACK;
 
--- TRACE 06 rename_project
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL rename_project(2, 1, 'Трассировка auto_explain: новое название');
 ROLLBACK;
 
--- TRACE 07 delete_project: заполненный проект
--- Проект 1: 2000 участий и пять проектных администраторов.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL delete_project(2, 1);
 ROLLBACK;
 
--- TRACE 08 delete_project: пустой проект
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL delete_project(2, 191);
 ROLLBACK;
 
--- TRACE 09 add_project_member
--- Администратор 3 добавляет существующего сотрудника 40000 в проект 1.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SELECT add_project_member(3, 40000, 1);
 ROLLBACK;
 
--- TRACE 10 grant_admin_role: проектное назначение
--- Сотрудник 8 уже состоит в проекте 1, но не администрирует его.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SELECT grant_admin_role(2, 8, 'project_admin', 1);
 ROLLBACK;
 
--- TRACE 11 grant_admin_role: глобальное назначение
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SELECT grant_admin_role(1, 40000, 'system_admin');
 ROLLBACK;
 
--- TRACE 12 revoke_admin_role: проектное назначение
--- Назначение 103: сотрудник 3, проект 1.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL revoke_admin_role(2, 103);
 ROLLBACK;
 
--- TRACE 13 revoke_admin_role: глобальное назначение
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL revoke_admin_role(1, 2);
 ROLLBACK;
 
--- TRACE 14 remove_project_member: обычный участник
--- Участие 6: сотрудник 8 в проекте 1.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL remove_project_member(3, 1, 6);
 ROLLBACK;
 
--- TRACE 15 remove_project_member: администратор проекта
--- Участие 1: сотрудник 3 в проекте 1.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 CALL remove_project_member(2, 1, 1);
 ROLLBACK;
 
--- TRACE 16 get_admin_assignments
 BEGIN READ ONLY;
 SELECT count(*) FROM get_admin_assignments(1);
 ROLLBACK;
 
--- TRACE 17 get_admin_assignment_history
--- После добавления limit/offset возвращается первая страница, до 50 событий.
--- Функция выполняется полностью; в консоль выводится только число строк.
 BEGIN READ ONLY;
 SELECT count(*) FROM get_admin_assignment_history(1);
 ROLLBACK;
 
--- TRACE 18 get_project_administration_report
 BEGIN READ ONLY;
 SELECT * FROM get_project_administration_report(1);
 ROLLBACK;

@@ -1,6 +1,3 @@
--- Предпосылки: data/administration из origin/dev и data_test_project_roles.sql.
--- Контрольный набор: pending — 5, approved — 4, rejected — 3.
--- Это исходное состояние до подключения триггеров; аудит вручную не создаётся.
 BEGIN;
 
 INSERT INTO role_requests (

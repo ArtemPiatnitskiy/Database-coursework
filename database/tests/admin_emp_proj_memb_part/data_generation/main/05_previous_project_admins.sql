@@ -1,4 +1,3 @@
--- 100 прошлых назначений; grant автоматически записывает настоящий триггер.
 INSERT INTO admin_assignments (employee_id, admin_role_id, project_id)
 SELECT m.employee_id, r.admin_role_id, m.project_id
 FROM project_members m

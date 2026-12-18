@@ -1,5 +1,3 @@
--- Только первоначальный сотрудник и суперадминистратор создаются вручную:
--- до их появления некому вызвать предметные функции.
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 SELECT employee_id, full_name FROM seed_employees WHERE employee_id = 1;
 SELECT setval(pg_get_serial_sequence('employees', 'employee_id'), 1);

@@ -1,5 +1,3 @@
--- Runner загружает схему, модули из role_requests.sql и fixture.
--- Ожидаемые ошибки ловятся во вложенных блоках с откатом их изменений.
 CREATE FUNCTION test_assert(p_condition boolean, p_label text)
 RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
@@ -98,7 +96,6 @@ BEGIN
     PERFORM test_expect_error('SELECT submit_role_request(3, 1, 1, ''Again'')',
         'P0001', 'уже выдана', 'submit: active role rejected');
 
-    -- Состояние «заявка pending, роль уже выдана» допустимо в исходных данных.
     INSERT INTO role_requests(member_id, role_id, reason) VALUES (2, 1, 'Pending duplicate')
         RETURNING request_id INTO v_other_request;
     SELECT count(*) INTO v_events FROM role_assignment_audit;
@@ -116,7 +113,6 @@ BEGIN
     PERFORM test_expect_error(format('CALL reject_role_request(%s, 2, ''Denied'')', v_bad_request),
         'P0001', 'не совпадают', 'reject: projects must match');
 
-    -- Внешний контекст намеренно отличается от автора / основания внутренней операции.
     PERFORM set_config('app.actor_employee_id', '1', true);
     PERFORM set_config('app.role_assignment_basis', 'Outer operation', true);
     CALL grant_project_role(2, 2, 2, '  Direct grant  ');
@@ -170,7 +166,6 @@ BEGIN
             AND role_id = 1 AND basis_request_id IS NULL AND basis = 'Revoke approved role'),
         'revoke of approval: decision and grant history preserved, revoke request ID is NULL');
 
-    -- Отсутствие контекста должно блокировать прямую запись через триггер.
     PERFORM set_config('app.actor_employee_id', '', true);
     PERFORM set_config('app.role_assignment_basis', '', true);
     PERFORM test_expect_error('INSERT INTO role_assignments(member_id, role_id) VALUES (2, 4)',
@@ -182,8 +177,6 @@ BEGIN
         'P0001', 'v_actor_text', 'direct DELETE without actor context denied');
     PERFORM test_assert(has_role_assignment(2, 2), 'failed direct DELETE preserves assignment');
 
-    -- Ошибка во внутренней операции отменяет только вложенный блок,
-    -- успешные предшествующие операции текущей транзакции остаются.
     v_other_request := submit_role_request(6, 1, 4, 'Rollback nested operation');
     SELECT count(*) INTO v_count FROM role_requests;
     BEGIN
@@ -199,8 +192,6 @@ BEGIN
 END;
 $$;
 
--- Искусственный отказ журнала проверяет атомарность составных операций.
--- Создаётся только в тестовой схеме, производственные функции не меняются.
 CREATE FUNCTION test_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION 'Deliberate audit failure';

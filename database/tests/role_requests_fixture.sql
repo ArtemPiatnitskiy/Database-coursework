@@ -1,4 +1,3 @@
--- Только для пустой изолированной схемы, созданной тестовым runner.
 INSERT INTO employees (full_name) VALUES
     ('Global admin'), ('Project A admin'), ('Applicant'),
     ('Project B admin'), ('Employee without privileges'),

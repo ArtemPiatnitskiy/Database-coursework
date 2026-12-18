@@ -161,7 +161,6 @@ AS $$
 $$;
 
 
--- Обе операции заявителя блокируют ту же строку, что approve и reject.
 CREATE OR REPLACE PROCEDURE lock_own_pending_request(
     p_request_id bigint,
     p_actor_employee_id bigint
@@ -215,7 +214,6 @@ AS $$
 BEGIN
     CALL lock_own_pending_request(p_request_id, p_actor_employee_id);
 
-    -- Как при подаче, NULL означает отсутствие необязательного обоснования.
     IF p_reason ~ '^[[:space:]]*$' OR char_length(p_reason) > 2000 THEN
         RAISE EXCEPTION 'Обоснование должно содержать от 1 до 2000 символов'
             USING ERRCODE = '22023';

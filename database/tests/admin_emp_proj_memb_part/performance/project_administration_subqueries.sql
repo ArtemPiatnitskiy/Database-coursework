@@ -1,4 +1,3 @@
--- Без CTE, но с тем же порядком вычислений: сначала подсчёты, потом JOIN.
 SELECT p.project_id, p.name,
        coalesce(m.member_count, 0), coalesce(a.project_admin_count, 0),
        round(coalesce(m.member_count, 0)::numeric

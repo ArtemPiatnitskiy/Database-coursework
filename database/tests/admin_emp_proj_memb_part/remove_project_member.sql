@@ -1,14 +1,3 @@
--- Сначала установить соответствующую процедуру и два административных триггера.
--- Каждый блок BEGIN ... ROLLBACK выполнять отдельно. После ошибки выполнить ROLLBACK.
--- Отрицательные тестовые ID -701, -702, -703 и -799 должны быть свободны.
--- Справочник из data/reference.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
--- SET LOCAL нужен для аудита прямых INSERT при подготовке тестовых назначений.
--- Все изменения откатываются; счётчики identity могут продвинуться.
-
--- Аудит проектных назначений пока не реализован.
-
--- 1. Администратор проекта исключает обычного участника с проектной ролью.
--- Ожидаемый SQLSTATE: 00000 (успех).
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -40,7 +29,6 @@ SELECT count(*) AS assignment_before_1 FROM role_assignments WHERE assignment_id
 
 CALL remove_project_member(-701, -701, -702);
 
--- Удалено только это участие и его заявки/назначения.
 SELECT count(*) AS membership_0 FROM project_members WHERE member_id = -702;
 SELECT count(*) AS requests_0 FROM role_requests WHERE request_id = -701;
 SELECT count(*) AS assignments_0 FROM role_assignments WHERE assignment_id = -701;
@@ -52,8 +40,6 @@ SELECT count(*) AS admin_revokes_0 FROM admin_assignment_audit WHERE employee_id
 
 ROLLBACK;
 
--- 2. Системный администратор исключает администратора проекта; глобальная роль остаётся.
--- Ожидаемый SQLSTATE: 00000 (успех).
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -82,9 +68,6 @@ WHERE employee_id = -702 AND action = 'revoke' AND project_id = -701 AND actor_e
 
 ROLLBACK;
 
--- 3. Администратор проекта не может исключить самого себя.
--- Ошибка: insufficient_privilege (42501).
--- Ожидаемый SQLSTATE: 42501.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -104,9 +87,6 @@ CALL remove_project_member(-701, -701, -701);
 
 ROLLBACK;
 
--- 4. Участие существует, но относится к другому проекту.
--- Ошибка: no_data_found (P0002).
--- Ожидаемый SQLSTATE: P0002.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -126,9 +106,6 @@ CALL remove_project_member(-701, -702, -702);
 
 ROLLBACK;
 
--- 5. Повторное исключение: первый вызов успешен, второй сообщает об отсутствии участия.
--- Ошибка: no_data_found (P0002).
--- Ожидаемый SQLSTATE: P0002.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 

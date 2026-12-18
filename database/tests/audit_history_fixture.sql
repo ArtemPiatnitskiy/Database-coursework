@@ -1,6 +1,3 @@
--- Контрольный набор истории: выполнять в отдельном подключении внутри
--- BEGIN / ROLLBACK. Все таблицы временные, public не изменяется.
--- INCLUDING CONSTRAINTS копирует проверки, но не внешние ключи / identity.
 CREATE TEMP TABLE employees
     (LIKE public.employees INCLUDING CONSTRAINTS);
 CREATE TEMP TABLE project_roles
@@ -13,12 +10,6 @@ INSERT INTO employees(employee_id, full_name) VALUES
 INSERT INTO project_roles(role_id, project_id, name) VALUES
     (10, 1, 'Test role');
 
--- 1: все справочные строки существуют.
--- 2: автор 99 уже отсутствует.
--- 3: получатель 88 уже отсутствует.
--- 4: роль 77 уже отсутствует.
--- 5: другой получатель, для проверки области фильтрации.
--- 6: событие за пределами проверочного декабря.
 INSERT INTO role_assignment_audit
     (audit_id, changed_at, actor_employee_id, action, employee_id,
      role_id, basis_request_id, basis)

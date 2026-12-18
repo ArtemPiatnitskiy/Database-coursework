@@ -1,5 +1,3 @@
--- Для профиля stress после установки всех трёх модулей. Запускать через psql.
--- Участие 15 принадлежит сотруднику 18, который также состоит в проекте 2001.
 \set ON_ERROR_STOP on
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '99';
@@ -7,7 +5,6 @@ SET LOCAL app.role_assignment_basis = 'Внешняя операция';
 SET LOCAL app.audit_basis = 'Внешняя операция';
 SET LOCAL app.audit_maintenance = 'off';
 
--- Добавляем назначение по заявке к прямой выдаче, проверяем оба пути каскада.
 DO $$
 DECLARE
     rid bigint;
@@ -93,7 +90,6 @@ END;
 $$;
 ROLLBACK TO baseline;
 
--- Имитируем отказ записи аудита. Родитель и назначения должны сохраниться.
 ALTER TABLE role_assignment_audit ADD CONSTRAINT test_no_revoke CHECK (action <> 'revoke') NOT VALID;
 DO $$
 DECLARE

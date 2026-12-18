@@ -1,6 +1,3 @@
--- Вспомогательные роли для проверки блока 1, пока нет наполнения блока 2.
--- Предпосылка: проекты 1 и 2 из data/administration в origin/dev.
--- ID 10001–10004 относятся только к этому учебному набору.
 BEGIN;
 
 INSERT INTO project_roles (role_id, project_id, name)

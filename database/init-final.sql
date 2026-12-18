@@ -26,7 +26,6 @@ SET seed.as_of = '2026-12-17';
 \i /coursework/src/administration/queries/projects/get_project_administration_report.sql
 \i /coursework/src/administration/triggers/admins/check_admin_assignment_project.sql
 \i /coursework/src/administration/triggers/audit/audit_admin_assignment.sql
--- История уже содержит аудит. Триггеры ролей и документов устанавливаем после импорта.
 \echo 00_profile.sql
 \i /coursework/year_data/00_profile.sql
 \echo 01_organization.sql

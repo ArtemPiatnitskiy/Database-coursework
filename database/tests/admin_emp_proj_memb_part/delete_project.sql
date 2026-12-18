@@ -1,14 +1,3 @@
--- Сначала установить соответствующую процедуру и два административных триггера.
--- Каждый блок BEGIN ... ROLLBACK выполнять отдельно. После ошибки выполнить ROLLBACK.
--- Отрицательные тестовые ID -701, -702, -703 и -799 должны быть свободны.
--- Справочник из data/reference.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
--- SET LOCAL нужен для аудита прямых INSERT при подготовке тестовых назначений.
--- Все изменения откатываются; счётчики identity могут продвинуться.
-
--- Проверяется каскад проектных полномочий, но их аудит пока не реализован.
-
--- 1. Удаление проекта со всеми зависимостями; другой проект остаётся.
--- Ожидаемый SQLSTATE: 00000 (успех).
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -45,7 +34,6 @@ SELECT count(*) AS membership_before_1 FROM project_members WHERE project_id = -
 
 CALL delete_project(-701, -701);
 
--- Рабочие строки удалённого проекта отсутствуют.
 SELECT count(*) AS project_0 FROM projects WHERE project_id = -701;
 SELECT count(*) AS memberships_0 FROM project_members WHERE project_id = -701;
 SELECT count(*) AS admin_assignments_0 FROM admin_assignments WHERE project_id = -701;
@@ -56,7 +44,6 @@ SELECT count(*) AS role_permissions_0 FROM role_permissions WHERE role_id = -701
 SELECT count(*) AS requests_0 FROM role_requests WHERE request_id = -701;
 SELECT count(*) AS assignments_0 FROM role_assignments WHERE assignment_id = -701;
 
--- Сотрудник, другое участие, глобальные полномочия и история сохранены.
 SELECT count(*) AS employee_1 FROM employees WHERE employee_id = -702;
 SELECT count(*) AS other_project_1 FROM projects WHERE project_id = -702;
 SELECT count(*) AS other_membership_1 FROM project_members WHERE member_id = -702;
@@ -68,9 +55,6 @@ WHERE employee_id = -702 AND action = 'revoke' AND project_id = -701 AND actor_e
 
 ROLLBACK;
 
--- 2. Администратор проекта не может удалить даже свой проект.
--- Ошибка: insufficient_privilege (42501).
--- Ожидаемый SQLSTATE: 42501.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -90,18 +74,12 @@ CALL delete_project(-701, -701);
 
 ROLLBACK;
 
--- 3. Неизвестный автор не может удалить проект.
--- Ошибка: insufficient_privilege (42501).
--- Ожидаемый SQLSTATE: 42501.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 
 CALL delete_project(-799, -799);
 
 ROLLBACK;
 
--- 4. Повторное удаление: первый вызов успешен, второй сообщает об отсутствии проекта.
--- Ошибка: no_data_found (P0002).
--- Ожидаемый SQLSTATE: P0002.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 

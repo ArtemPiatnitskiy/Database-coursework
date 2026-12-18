@@ -1,4 +1,3 @@
--- Альтернатива для сравнения с текущим RETURN QUERY; исходный вариант не заменяется автоматически.
 SELECT p.project_id, p.name,
        count(m.member_id) AS member_count,
        count(a.admin_assignment_id) AS project_admin_count,

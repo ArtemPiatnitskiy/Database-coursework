@@ -8,7 +8,6 @@ SELECT m.member_id, m.employee_id, (m.project_id - 1) * 3 + 3,
        period.starts_at + interval '2 days 10 hours', NULL::timestamptz, 3
 FROM seed_admins admin JOIN seed_members m USING (employee_id, project_id) CROSS JOIN seed_period period;
 
--- Только текущие назначения: прямые выдачи и ещё не отозванные согласования.
 WITH current_assignments AS (
     SELECT member_id, role_id, issued_at AS assigned_at, NULL::bigint AS source_request_id
     FROM seed_direct_assignments
@@ -37,7 +36,6 @@ INSERT INTO role_assignment_audit (changed_at, actor_employee_id, action, employ
 SELECT revoked_at, 2, 'revoke', employee_id, role_id, 'Задача завершена, роль отозвана администратором'
 FROM seed_requests WHERE revoked_at IS NOT NULL ORDER BY request_id;
 
--- После явной загрузки ID следующий номер должен идти после максимального.
 SELECT setval(pg_get_serial_sequence('employees', 'employee_id'), (SELECT max(employee_id) FROM employees));
 SELECT setval(pg_get_serial_sequence('projects', 'project_id'), (SELECT max(project_id) FROM projects));
 SELECT setval(pg_get_serial_sequence('project_members', 'member_id'), (SELECT max(member_id) FROM project_members));
@@ -52,11 +50,9 @@ SELECT setval(pg_get_serial_sequence('role_assignment_audit', 'audit_id'), (SELE
 SELECT setval(pg_get_serial_sequence('role_permission_audit', 'audit_id'), (SELECT max(audit_id) FROM role_permission_audit));
 SELECT setval(pg_get_serial_sequence('admin_assignment_audit', 'audit_id'), (SELECT max(audit_id) FROM admin_assignment_audit));
 
--- Удалённое административное назначение тоже занимало номер.
 SELECT setval(pg_get_serial_sequence('admin_assignments', 'admin_assignment_id'),
     (SELECT max(admin_assignment_id) FROM admin_assignment_audit));
 
--- Только метки времени: сами административные события создал настоящий триггер.
 UPDATE admin_assignments a SET assigned_at = s.issued_at
 FROM seed_admin_lifecycle s WHERE s.assignment_id = a.admin_assignment_id;
 

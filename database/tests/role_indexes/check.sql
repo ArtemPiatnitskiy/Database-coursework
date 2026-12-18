@@ -1,4 +1,3 @@
--- Only for the five-year stress profile. Member 15 is employee 18.
 BEGIN;
 DO $$
 DECLARE

@@ -1,10 +1,8 @@
--- Вызывать в SERIALIZABLE; при SQLSTATE 40001 повторять всю транзакцию.
 CREATE OR REPLACE PROCEDURE delete_employee(
     p_actor_employee_id bigint,
     p_employee_id bigint
 )
 LANGUAGE plpgsql
--- SET ограничивает действие set_config(..., true) временем вызова процедуры.
 SET app.actor_employee_id = ''
 SET app.role_assignment_basis = ''
 AS $$

@@ -1,6 +1,3 @@
--- VIEW 2. Каталог готовых к выдаче разрешений по проектам.
--- Бизнес-вопрос: какие разрешения (документ + операция) уже заведены
--- в проекте и доступны для добавления в проектную роль?
 CREATE OR REPLACE VIEW v_project_permissions AS
 SELECT
     perm.permission_id,
@@ -15,7 +12,6 @@ JOIN documents d ON d.document_id = perm.document_id
 JOIN projects p ON p.project_id = d.project_id
 JOIN operations o ON o.operation_id = perm.operation_id;
 
--- Настраиваем роль с role_id = 42 в проекте с project_id = 10
 SELECT *
 FROM v_project_permissions v
 WHERE v.project_id = 10

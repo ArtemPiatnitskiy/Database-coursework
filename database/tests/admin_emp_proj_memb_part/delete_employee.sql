@@ -1,12 +1,3 @@
--- Сначала установить соответствующую процедуру и два административных триггера.
--- Каждый блок BEGIN ... ROLLBACK выполнять отдельно. После ошибки выполнить ROLLBACK.
--- Отрицательные тестовые ID -701, -702, -703 и -799 должны быть свободны.
--- Справочник из data/reference.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
--- SET LOCAL нужен для аудита прямых INSERT при подготовке тестовых назначений.
--- Все изменения откатываются; счётчики identity могут продвинуться.
-
--- 1. Системный администратор удаляет сотрудника из двух проектов.
--- Ожидаемый SQLSTATE: 00000 (успех).
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -32,13 +23,11 @@ VALUES (-701, -701, -701);
 INSERT INTO role_assignments (assignment_id, member_id, role_id) OVERRIDING SYSTEM VALUE
 VALUES (-701, -701, -701);
 
--- До удаления: два участия и одно назначение проектной роли.
 SELECT count(*) AS memberships_before_2 FROM project_members WHERE employee_id = -702;
 SELECT count(*) AS assignment_before_1 FROM role_assignments WHERE assignment_id = -701;
 
 CALL delete_employee(-701, -702);
 
--- Сотрудник и его зависимости удалены; проекты, роль и прежний аудит сохранены.
 SELECT count(*) AS employee_0 FROM employees WHERE employee_id = -702;
 SELECT count(*) AS memberships_0 FROM project_members WHERE employee_id = -702;
 SELECT count(*) AS admin_assignments_0 FROM admin_assignments WHERE employee_id = -702;
@@ -52,9 +41,6 @@ WHERE employee_id = -702 AND action = 'revoke' AND actor_employee_id = -701;
 
 ROLLBACK;
 
--- 2. Обычный сотрудник не может удалять сотрудников.
--- Ошибка: insufficient_privilege (42501).
--- Ожидаемый SQLSTATE: 42501.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -65,9 +51,6 @@ CALL delete_employee(-701, -702);
 
 ROLLBACK;
 
--- 3. Системный администратор не может удалить глобального администратора.
--- Ошибка: insufficient_privilege (42501).
--- Ожидаемый SQLSTATE: 42501.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -84,8 +67,6 @@ CALL delete_employee(-701, -702);
 
 ROLLBACK;
 
--- 4. Суперадминистратор может удалить глобального администратора.
--- Ожидаемый SQLSTATE: 00000 (успех).
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 
@@ -107,9 +88,6 @@ WHERE employee_id = -702 AND action = 'revoke' AND actor_employee_id = -701;
 
 ROLLBACK;
 
--- 5. Повторное удаление: первый вызов успешен, второй сообщает об отсутствии сотрудника.
--- Ошибка: no_data_found (P0002).
--- Ожидаемый SQLSTATE: P0002.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
 SET LOCAL app.actor_employee_id = '-701';
 

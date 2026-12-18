@@ -1,5 +1,3 @@
--- Соотношение помогает выбрать проекты для проверки достаточности администрирования.
--- Проектные администраторы включены в число участников; без администраторов соотношение NULL.
 CREATE OR REPLACE FUNCTION get_project_administration_report(p_actor_employee_id bigint)
 RETURNS TABLE (
     project_id bigint,

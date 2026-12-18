@@ -1,4 +1,3 @@
--- Размеры трёх вариантов. Большой профиль вдвое больше основного.
 CREATE TEMP TABLE seed_config ON COMMIT DROP AS
 SELECT profile.*, current_setting('seed.years')::integer AS years
 FROM (VALUES
@@ -15,7 +14,6 @@ SELECT make_timestamptz(extract(year FROM as_of)::integer - config.years + 1,
 FROM seed_config config
 CROSS JOIN (SELECT current_setting('seed.as_of')::date AS as_of) parameters;
 
--- В каждом блоке из 20 проектов: 1 крупный, 4 средних, 14 малых и 1 пустой.
 CREATE TEMP TABLE seed_projects ON COMMIT DROP AS
 SELECT n AS project_id, 'Проект ' || lpad(n::text, 4, '0') AS name,
        CASE WHEN config.name = 'small' THEN (ARRAY[12,10,8,6,4,0])[n]
@@ -32,7 +30,6 @@ FROM seed_config config
 CROSS JOIN LATERAL generate_series(1, config.project_count) n
 CROSS JOIN LATERAL (SELECT 1 + (n - 1) % 20 AS position) numbered;
 
--- Данные готовятся отдельно, чтобы один набор можно было загрузить INSERT или функциями.
 CREATE TEMP TABLE seed_employees ON COMMIT DROP AS
 SELECT n AS employee_id,
        (ARRAY['Иванов','Петров','Смирнов','Кузнецов','Попов','Соколов','Лебедев','Козлов','Новиков','Морозов'])[1 + (n - 1) % 10]
@@ -41,7 +38,6 @@ SELECT n AS employee_id,
        AS full_name
 FROM seed_config config CROSS JOIN LATERAL generate_series(1, config.employee_count) n;
 
--- ROW_NUMBER последовательно нумерует участия; остаток от деления выбирает сотрудника.
 CREATE TEMP TABLE seed_members ON COMMIT DROP AS
 WITH numbered AS (
     SELECT row_number() OVER (ORDER BY p.project_id, position) AS member_id,
@@ -52,8 +48,6 @@ SELECT member_id, 4 + (member_id - 1) % config.active_employee_count AS employee
        project_id, position
 FROM numbered CROSS JOIN seed_config config;
 
--- Во второй половине проектов берём других сотрудников, чтобы 5000 назначений
--- основного профиля действительно приходились на 5000 разных проектных администраторов.
 CREATE TEMP TABLE seed_admins ON COMMIT DROP AS
 SELECT 3 + row_number() OVER (ORDER BY p.project_id, slot) AS assignment_id,
        m.employee_id, p.project_id, slot
@@ -63,7 +57,6 @@ JOIN seed_members m ON m.project_id = p.project_id
     AND m.position = slot + CASE WHEN config.name <> 'small'
                                      AND p.project_id > config.project_count / 2 THEN 10 ELSE 0 END;
 
--- Дополнительный администратор крупного проекта работал в 2022–2023 годах и был отозван.
 CREATE TEMP TABLE seed_admin_lifecycle ON COMMIT DROP AS
 SELECT n::bigint AS assignment_id, n::bigint AS employee_id, NULL::bigint AS project_id,
        CASE WHEN n = 1 THEN 'superadmin' ELSE 'system_admin' END AS code,
@@ -83,9 +76,6 @@ FROM seed_projects p JOIN seed_members m ON m.project_id = p.project_id AND m.po
 CROSS JOIN seed_period period
 WHERE p.project_id % 20 = 1;
 
--- Прошлые назначения других участников: по одному на непустой проект
--- и ещё по одному на пять крупнейших проектов каждого блока.
--- Действующих администраторов и участника из предыдущего сценария не выбираем.
 INSERT INTO seed_admin_lifecycle
 WITH candidates AS (
     SELECT m.employee_id, m.project_id,

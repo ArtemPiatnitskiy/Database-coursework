@@ -174,8 +174,6 @@ AFTER DELETE ON role_assignments
 FOR EACH ROW
 EXECUTE FUNCTION audit_role_assignment_revoke();
 
--- При каскаде от сотрудника или проекта участие ещё доступно только до его удаления.
--- Обычный AFTER DELETE на назначениях запишет каждый отзыв ровно один раз.
 CREATE OR REPLACE FUNCTION revoke_roles_before_member_delete()
 RETURNS trigger
 LANGUAGE plpgsql

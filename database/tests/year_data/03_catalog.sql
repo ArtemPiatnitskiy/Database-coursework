@@ -25,8 +25,6 @@ SELECT config.project_count * 3 + 1,
        (SELECT max(project_id) FROM seed_projects WHERE member_count > 0), 'Резервная роль'
 FROM seed_config config;
 
--- Читатель: read всех документов. Редактор: read всех и edit первой половины.
--- Руководитель: read и edit всех документов.
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.role_id, permission.permission_id
 FROM project_roles r JOIN seed_documents d USING (project_id)
@@ -39,14 +37,12 @@ WHERE r.role_id <> config.project_count * 3 + 1 AND (
 )
 ORDER BY r.role_id, permission.permission_id;
 
--- Проектные функции пока отсутствуют: их журналы наполняются синтетически.
 INSERT INTO role_permission_audit (changed_at, actor_employee_id, action, role_id, document_id, operation_id, basis)
 SELECT period.starts_at + interval '1 day 8 hours', 2, 'grant',
        rp.role_id, p.document_id, p.operation_id, 'Первоначальный состав роли'
 FROM role_permissions rp JOIN permissions p USING (permission_id) CROSS JOIN seed_period period
 ORDER BY rp.role_id, rp.permission_id;
 
--- В прошлом редактор мог редактировать последний документ, затем это право отозвали.
 INSERT INTO role_permission_audit (changed_at, actor_employee_id, action, role_id, document_id, operation_id, basis)
 SELECT period.starts_at + event.delay, 2, event.action,
        (p.project_id - 1) * 3 + 2, d.document_id, operation.operation_id, event.basis

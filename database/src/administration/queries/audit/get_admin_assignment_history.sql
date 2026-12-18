@@ -1,5 +1,3 @@
--- ФИО и название проекта читаются из текущих справочников; после удаления они равны NULL.
--- Порядок audit_id не является гарантированным порядком COMMIT параллельных транзакций.
 CREATE OR REPLACE FUNCTION get_admin_assignment_history(
     p_actor_employee_id bigint,
     p_limit integer DEFAULT 50,
