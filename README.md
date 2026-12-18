@@ -8,12 +8,55 @@ PostgreSQL хранит данные, выполняет предметные о
 
 ## Запуск final_test в трёх контейнерах
 
-Из корня проекта в macOS, Linux или WSL с Docker Compose v2 и OpenSSL выполните
+### Windows 10 и 11 — PowerShell
+
+Запустите Docker Desktop в режиме Linux-контейнеров. Откройте PowerShell
+в корне проекта на ветке `final_test`, где лежат три файла `compose.*.yaml`.
+Для [скрипта PowerShell](scripts/final.ps1) не нужны Bash и OpenSSL.
+Проверьте, что свободны порты 8000, 8080 и 55433.
+
+```powershell
+docker compose version
+.\scripts\final.ps1 up -d --build --wait
+.\scripts\final.ps1 ps
+```
+
+При первом запуске дождитесь загрузки образов и автоматического наполнения БД.
+Когда все три сервиса получат статус `healthy`, покажите пароль учебных аккаунтов
+и откройте приложение. Для первого входа используйте логин `superadmin`
+и значение справа от знака `=`.
+
+```powershell
+Select-String -Path .env.final -Pattern '^FINAL_DEMO_PASSWORD='
+Start-Process 'http://127.0.0.1:8000/'
+```
+
+Если выполнение скриптов ограничено, каждую команду с `.\scripts\final.ps1`
+можно выполнить через отдельный процесс Windows PowerShell. Пример для запуска
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\final.ps1 up -d --build --wait
+```
+
+Для просмотра журнала, остановки с сохранением данных и повторного запуска
+используйте соответствующую команду
+
+```powershell
+.\scripts\final.ps1 logs --tail 60
+.\scripts\final.ps1 down
+.\scripts\final.ps1 up -d --wait
+```
+
+### macOS, Linux или WSL
+
+Из корня проекта с Docker Compose v2 и OpenSSL выполните
 
 ```sh
 ./scripts/final.sh up -d --build --wait
 ./scripts/final.sh ps
 ```
+
+### Вход и инициализация на всех платформах
 
 Скрипт передаёт Docker Compose три файла вместе. [PostgreSQL](compose.database.yaml)
 создаёт БД `coursework` на `127.0.0.1:55433`, [Keycloak](compose.keycloak.yaml)
@@ -45,6 +88,8 @@ PostgreSQL хранит данные, выполняет предметные о
 Повторный запуск сохраняет данные и пропускает импорт. При ошибке первого запуска
 проверьте журнал, поскольку на непустом томе инициализация сама не повторится.
 
+Команды управления для macOS, Linux и WSL
+
 ```sh
 ./scripts/final.sh logs --tail 60
 ./scripts/final.sh down
@@ -54,7 +99,8 @@ PostgreSQL хранит данные, выполняет предметные о
 ## Отдельное окружение для разработки
 
 Дальнейшие шаги относятся к прежнему варианту запуска с ручной установкой SQL.
-Если запущен final_test, сначала остановите его командой `./scripts/final.sh down`,
+Если запущен final_test, сначала остановите его командой `./scripts/final.sh down`
+или `.\scripts\final.ps1 down` в PowerShell,
 чтобы освободить порты.
 
 [Первый запуск](#first) · [Повторный запуск](#again) · [Проверка и ошибки](#check)
