@@ -1,4 +1,4 @@
--- Сначала выполнить database/src/functions/projects/rename_project.sql.
+-- Сначала выполнить database/src/administration/procedures/projects/rename_project.sql.
 -- По исходным данным: сотрудник 1 — superadmin, сотрудник 2 — system_admin.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно; после ошибки выполнить ROLLBACK.
 -- В случаях 3–14 ожидаются ошибки. Счётчик identity аудита при откате не возвращается.
@@ -24,13 +24,13 @@ INSERT INTO admin_assignments (admin_assignment_id, employee_id, admin_role_id, 
 OVERRIDING SYSTEM VALUE
 VALUES (-801, -801, 1, -801);
 
-SELECT rename_project(1, -801, 'Проверка переименования проекта: от суперадминистратора');
+CALL rename_project(1, -801, 'Проверка переименования проекта: от суперадминистратора');
 SELECT project_id, name FROM projects WHERE project_id = -801;
 
-SELECT rename_project(2, -801, 'Проверка переименования проекта: от системного администратора');
+CALL rename_project(2, -801, 'Проверка переименования проекта: от системного администратора');
 SELECT project_id, name FROM projects WHERE project_id = -801;
 
-SELECT rename_project(2, -801, 'Проверка переименования проекта: от системного администратора');
+CALL rename_project(2, -801, 'Проверка переименования проекта: от системного администратора');
 
 -- Ожидаются два проекта с разными названиями и ID.
 SELECT project_id, name FROM projects
@@ -61,10 +61,10 @@ BEGIN;
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: границы длины');
 
-SELECT rename_project(1, -801, 'П');
+CALL rename_project(1, -801, 'П');
 SELECT char_length(name) AS name_length FROM projects WHERE project_id = -801;
 
-SELECT rename_project(1, -801, repeat('Ж', 256));
+CALL rename_project(1, -801, repeat('Ж', 256));
 SELECT char_length(name) AS name_length FROM projects WHERE project_id = -801;
 
 -- Ожидаемые длины в двух результатах: 1 и 256.
@@ -88,7 +88,7 @@ INSERT INTO admin_assignments (admin_assignment_id, employee_id, admin_role_id, 
 OVERRIDING SYSTEM VALUE
 VALUES (-801, -801, 1, -801);
 
-SELECT rename_project(-801, -801, 'Проверка переименования проекта: запрещённое изменение');
+CALL rename_project(-801, -801, 'Проверка переименования проекта: запрещённое изменение');
 
 ROLLBACK;
 
@@ -105,7 +105,7 @@ VALUES (-801, 'Проверка переименования проекта: п�
 INSERT INTO project_members (member_id, employee_id, project_id) OVERRIDING SYSTEM VALUE
 VALUES (-801, -801, -801);
 
-SELECT rename_project(-801, -801, 'Проверка переименования проекта: запрещённое изменение');
+CALL rename_project(-801, -801, 'Проверка переименования проекта: запрещённое изменение');
 
 ROLLBACK;
 
@@ -116,7 +116,7 @@ BEGIN;
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: неизвестный автор');
 
-SELECT rename_project(-999999, -801, 'Проверка переименования проекта: новое название');
+CALL rename_project(-999999, -801, 'Проверка переименования проекта: новое название');
 
 ROLLBACK;
 
@@ -127,7 +127,7 @@ BEGIN;
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: автор NULL');
 
-SELECT rename_project(NULL, -801, 'Проверка переименования проекта: новое название');
+CALL rename_project(NULL, -801, 'Проверка переименования проекта: новое название');
 
 ROLLBACK;
 
@@ -135,7 +135,7 @@ ROLLBACK;
 -- Ожидаемый SQLSTATE: P0002.
 BEGIN;
 
-SELECT rename_project(1, -999999, 'Проверка переименования проекта: неизвестный проект');
+CALL rename_project(1, -999999, 'Проверка переименования проекта: неизвестный проект');
 
 ROLLBACK;
 
@@ -143,7 +143,7 @@ ROLLBACK;
 -- Ожидаемый SQLSTATE: P0002.
 BEGIN;
 
-SELECT rename_project(1, NULL, 'Проверка переименования проекта: проект NULL');
+CALL rename_project(1, NULL, 'Проверка переименования проекта: проект NULL');
 
 ROLLBACK;
 
@@ -154,7 +154,7 @@ BEGIN;
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: пустое значение');
 
-SELECT rename_project(1, -801, '');
+CALL rename_project(1, -801, '');
 
 ROLLBACK;
 
@@ -165,7 +165,7 @@ BEGIN;
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: пробелы');
 
-SELECT rename_project(1, -801, '   ');
+CALL rename_project(1, -801, '   ');
 
 ROLLBACK;
 
@@ -176,7 +176,7 @@ BEGIN;
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: название NULL');
 
-SELECT rename_project(1, -801, NULL);
+CALL rename_project(1, -801, NULL);
 
 ROLLBACK;
 
@@ -187,7 +187,7 @@ BEGIN;
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: превышение длины');
 
-SELECT rename_project(1, -801, repeat('Ж', 257));
+CALL rename_project(1, -801, repeat('Ж', 257));
 
 ROLLBACK;
 
@@ -198,12 +198,12 @@ BEGIN;
 INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: исходное название');
 
-SELECT rename_project(1, -801, 'Проверка переименования проекта: успешное изменение до ошибки');
+CALL rename_project(1, -801, 'Проверка переименования проекта: успешное изменение до ошибки');
 
 -- До ошибки видна строка с новым названием.
 SELECT project_id, name FROM projects WHERE project_id = -801;
 
-SELECT rename_project(1, -801, '');
+CALL rename_project(1, -801, '');
 
 ROLLBACK;
 
@@ -218,7 +218,7 @@ INSERT INTO projects (project_id, name) OVERRIDING SYSTEM VALUE
 VALUES (-801, 'Проверка переименования проекта: исходное название'),
        (-802, 'Проверка переименования проекта: занятое название');
 
-SELECT rename_project(1, -801, 'Проверка переименования проекта: занятое название');
+CALL rename_project(1, -801, 'Проверка переименования проекта: занятое название');
 
 ROLLBACK;
 

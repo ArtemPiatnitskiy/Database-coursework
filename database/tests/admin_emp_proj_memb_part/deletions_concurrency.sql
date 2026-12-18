@@ -1,5 +1,5 @@
 -- Две SQL-консоли одной БД. Выполнять шаги по очереди, не весь файл сразу.
--- Функция delete_project и административные триггеры уже установлены.
+-- Процедура delete_project и административные триггеры уже установлены.
 -- Здесь COMMIT нужен для проверки конкуренции. После теста выполнить шаг 8.
 
 -- 1. Консоль A: подготовка.
@@ -17,7 +17,7 @@ VALUES (-801, 'Тест конкуренции: проект');
 INSERT INTO project_members (member_id, employee_id, project_id) OVERRIDING SYSTEM VALUE
 VALUES (-801, -802, -801);
 
--- Роли из schema.sql: 2 = system_admin, 1 = project_admin.
+-- Роли из data/reference.sql: 2 = system_admin, 1 = project_admin.
 INSERT INTO admin_assignments (employee_id, admin_role_id, project_id)
 VALUES (-801, 2, NULL), (-802, 1, -801);
 
@@ -25,11 +25,11 @@ COMMIT;
 
 -- 2. Консоль A: удалить проект, но пока не завершать транзакцию.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_project(-801, -801);
+CALL delete_project(-801, -801);
 
 -- 3. Консоль B: этот вызов должен ждать завершения A.
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_project(-801, -801);
+CALL delete_project(-801, -801);
 
 -- 4. Консоль A: подтвердить первое удаление.
 COMMIT;
@@ -40,7 +40,7 @@ ROLLBACK;
 
 -- 6. Консоль B: повтор в новой транзакции — no_data_found (P0002).
 BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT delete_project(-801, -801);
+CALL delete_project(-801, -801);
 ROLLBACK;
 
 -- 7. Любая консоль: проекта нет, административный отзыв ровно один.

@@ -1,4 +1,4 @@
--- Сначала выполнить database/src/functions/employees/create_employee.sql.
+-- Сначала выполнить database/src/administration/functions/employees/create_employee.sql.
 -- По исходным данным: сотрудник 1 — superadmin, сотрудник 2 — system_admin.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно; после ошибки выполнить ROLLBACK.
 -- В случаях 4–12 ожидаются ошибки. Счётчики identity при откате не возвращаются.

@@ -9,13 +9,13 @@ DECLARE
     assignment bigint;
 BEGIN
     employee := create_employee(1, 'Проверка функций: сотрудник');
-    PERFORM rename_employee(1, employee, 'Проверка функций: новое ФИО');
+    CALL rename_employee(1, employee, 'Проверка функций: новое ФИО');
     IF NOT EXISTS (SELECT 1 FROM employees WHERE employee_id = employee AND full_name = 'Проверка функций: новое ФИО') THEN
         RAISE EXCEPTION 'Не сработало переименование сотрудника';
     END IF;
 
     project := create_project(1, 'Проверка функций: проект');
-    PERFORM rename_project(1, project, 'Проверка функций: новое название');
+    CALL rename_project(1, project, 'Проверка функций: новое название');
     IF NOT EXISTS (SELECT 1 FROM projects WHERE project_id = project AND name = 'Проверка функций: новое название') THEN
         RAISE EXCEPTION 'Не сработало переименование проекта';
     END IF;
@@ -25,14 +25,14 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM admin_assignment_audit WHERE admin_assignment_id = assignment AND action = 'grant') THEN
         RAISE EXCEPTION 'Не записан аудит выдачи';
     END IF;
-    PERFORM revoke_admin_role(1, assignment);
+    CALL revoke_admin_role(1, assignment);
     IF EXISTS (SELECT 1 FROM admin_assignments WHERE admin_assignment_id = assignment)
        OR NOT EXISTS (SELECT 1 FROM admin_assignment_audit WHERE admin_assignment_id = assignment AND action = 'revoke') THEN
         RAISE EXCEPTION 'Не сработал отзыв с аудитом';
     END IF;
 
     BEGIN
-        PERFORM revoke_admin_role(1, assignment);
+        CALL revoke_admin_role(1, assignment);
         RAISE EXCEPTION 'Повторный отзыв должен завершиться отказом';
     EXCEPTION WHEN no_data_found THEN NULL;
     END;
@@ -42,9 +42,9 @@ BEGIN
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
 
-    PERFORM remove_project_member(1, project, member);
-    PERFORM delete_project(1, project);
-    PERFORM delete_employee(1, employee);
+    CALL remove_project_member(1, project, member);
+    CALL delete_project(1, project);
+    CALL delete_employee(1, employee);
     IF EXISTS (SELECT 1 FROM project_members WHERE member_id = member)
        OR EXISTS (SELECT 1 FROM projects WHERE project_id = project)
        OR EXISTS (SELECT 1 FROM employees WHERE employee_id = employee) THEN

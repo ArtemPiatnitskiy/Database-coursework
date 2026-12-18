@@ -26,3 +26,5 @@ scripts/prepare_main_vlad.py
 scripts/benchmark_vlad.py
 scripts/trace_vlad.py
 /backend/venv
+
+/.stress/

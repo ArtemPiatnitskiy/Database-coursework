@@ -189,6 +189,19 @@ SELECT 'Административные назначения совпадают
     WHERE e.admin_assignment_id IS NULL OR a.admin_assignment_id IS NULL
 ) invalid_rows);
 
+WITH ordered AS (
+    SELECT action, changed_at, lag(action) OVER history AS previous_action,
+           lag(changed_at) OVER history AS previous_time
+    FROM admin_assignment_audit
+    WINDOW history AS (PARTITION BY employee_id, project_id ORDER BY changed_at, audit_id)
+)
+INSERT INTO seed_checks
+SELECT 'Административные выдачи и отзывы чередуются', (SELECT count(*) = 0 FROM (
+    SELECT 1 FROM ordered
+    WHERE (previous_action IS NULL AND action <> 'grant') OR action = previous_action
+       OR (previous_time IS NOT NULL AND changed_at <= previous_time)
+) invalid_rows);
+
 WITH times AS (
     SELECT submitted_at AS happened_at FROM role_requests
     UNION ALL SELECT decided_at FROM role_requests WHERE decided_at IS NOT NULL

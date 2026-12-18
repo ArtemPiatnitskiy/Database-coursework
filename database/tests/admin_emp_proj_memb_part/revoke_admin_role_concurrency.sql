@@ -8,7 +8,7 @@
 -- Назначение удалится внутри транзакции A и останется заблокированным.
 BEGIN;
 
-SELECT revoke_admin_role(1, 4);
+CALL revoke_admin_role(1, 4);
 
 -- Выполнить этот ROLLBACK только после запуска SELECT в консоли B.
 ROLLBACK;
@@ -16,7 +16,7 @@ ROLLBACK;
 -- КОНСОЛЬ B: выполнить BEGIN и SELECT, пока транзакция A ещё открыта.
 -- SELECT будет ждать освобождения строки.
 BEGIN;
-SELECT revoke_admin_role(1, 4);
+CALL revoke_admin_role(1, 4);
 
 -- После ROLLBACK в A строка снова доступна, и вызов в B успешно завершится.
 -- Теперь выполнить ROLLBACK в B: исходное назначение сохранится.
@@ -53,12 +53,12 @@ COMMIT;
 
 -- КОНСОЛЬ A: выполнить BEGIN и SELECT, оставив транзакцию открытой.
 BEGIN ISOLATION LEVEL READ COMMITTED;
-SELECT revoke_admin_role(1, -201);
+CALL revoke_admin_role(1, -201);
 
 -- КОНСОЛЬ B: выполнить BEGIN и SELECT, пока A ещё не завершена.
 -- SELECT должен ждать блокировку; ROLLBACK пока не выполнять.
 BEGIN ISOLATION LEVEL READ COMMITTED;
-SELECT revoke_admin_role(2, -201);
+CALL revoke_admin_role(2, -201);
 
 -- КОНСОЛЬ A: после того как вызов B начал ждать, зафиксировать отзыв.
 COMMIT;

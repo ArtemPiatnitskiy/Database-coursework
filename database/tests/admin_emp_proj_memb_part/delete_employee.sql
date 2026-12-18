@@ -1,7 +1,7 @@
--- Сначала установить соответствующую функцию и два административных триггера.
+-- Сначала установить соответствующую процедуру и два административных триггера.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно. После ошибки выполнить ROLLBACK.
 -- Отрицательные тестовые ID -701, -702, -703 и -799 должны быть свободны.
--- Справочник из schema.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
+-- Справочник из data/reference.sql: admin_role_id 1 = project_admin, 2 = system_admin, 3 = superadmin.
 -- SET LOCAL нужен для аудита прямых INSERT при подготовке тестовых назначений.
 -- Все изменения откатываются; счётчики identity могут продвинуться.
 
@@ -36,7 +36,7 @@ VALUES (-701, -701, -701);
 SELECT count(*) AS memberships_before_2 FROM project_members WHERE employee_id = -702;
 SELECT count(*) AS assignment_before_1 FROM role_assignments WHERE assignment_id = -701;
 
-SELECT delete_employee(-701, -702);
+CALL delete_employee(-701, -702);
 
 -- Сотрудник и его зависимости удалены; проекты, роль и прежний аудит сохранены.
 SELECT count(*) AS employee_0 FROM employees WHERE employee_id = -702;
@@ -61,7 +61,7 @@ SET LOCAL app.actor_employee_id = '-701';
 INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-701, 'Тест: автор'), (-702, 'Тест: сотрудник');
 
-SELECT delete_employee(-701, -702);
+CALL delete_employee(-701, -702);
 
 ROLLBACK;
 
@@ -80,7 +80,7 @@ VALUES (-701, 2);
 INSERT INTO admin_assignments (employee_id, admin_role_id)
 VALUES (-702, 2);
 
-SELECT delete_employee(-701, -702);
+CALL delete_employee(-701, -702);
 
 ROLLBACK;
 
@@ -98,7 +98,7 @@ VALUES (-701, 3);
 INSERT INTO admin_assignments (employee_id, admin_role_id)
 VALUES (-702, 2);
 
-SELECT delete_employee(-701, -702);
+CALL delete_employee(-701, -702);
 
 SELECT count(*) AS employee_0 FROM employees WHERE employee_id = -702;
 SELECT count(*) AS grant_1 FROM admin_assignment_audit WHERE employee_id = -702 AND action = 'grant';
@@ -119,7 +119,7 @@ VALUES (-701, 'Тест: автор'), (-702, 'Тест: сотрудник');
 INSERT INTO admin_assignments (employee_id, admin_role_id)
 VALUES (-701, 2);
 
-SELECT delete_employee(-701, -702);
-SELECT delete_employee(-701, -702);
+CALL delete_employee(-701, -702);
+CALL delete_employee(-701, -702);
 
 ROLLBACK;

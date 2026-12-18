@@ -1,4 +1,4 @@
--- Сначала выполнить database/src/functions/members/add_project_member.sql.
+-- Сначала выполнить database/src/administration/functions/members/add_project_member.sql.
 -- По исходным данным: сотрудник 1 — superadmin, сотрудник 2 — system_admin.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно; после ошибки выполнить ROLLBACK.
 -- В случаях 3–11 ожидаются ошибки. Счётчики identity при откате не возвращаются.

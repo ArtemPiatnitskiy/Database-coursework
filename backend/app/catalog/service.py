@@ -94,9 +94,9 @@ async def list_operations(conn, actor, project_id, limit, offset, sort):
     return await queries.list_operations(conn, limit, offset, sort)
 
 
-async def list_permissions(conn, actor, project_id, document_id, limit, offset, sort):
+async def list_permissions(conn, actor, project_id, document_id, role_id, limit, offset, sort):
     await require_catalog_project(conn, actor, project_id)
-    return await queries.list_permissions(conn, project_id, document_id, limit, offset, sort)
+    return await queries.list_permissions(conn, project_id, document_id, role_id, limit, offset, sort)
 
 
 async def list_roles(conn, actor, project_id, limit, offset, sort):

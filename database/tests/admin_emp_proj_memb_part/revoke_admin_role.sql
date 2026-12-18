@@ -1,4 +1,4 @@
--- Функция revoke_admin_role должна быть заранее создана в БД.
+-- Процедура revoke_admin_role должна быть заранее создана в БД.
 -- ID ролей из начального набора: 1 — project_admin, 2 — system_admin, 3 — superadmin.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно; после ожидаемой ошибки выполнить ROLLBACK.
 -- Проверочные назначения имеют отрицательные ID; счётчик аудита при откате не возвращается.
@@ -31,11 +31,11 @@ VALUES (-1, -1, 3, NULL), (-2, -2, 2, NULL),
        (-3, -3, 1, -1), (-4, -4, 2, NULL),
        (-5, -5, 3, NULL), (-6, -6, 1, -1), (-7, -2, 1, -1);
 
-SELECT revoke_admin_role(-1, -3);
-SELECT revoke_admin_role(-1, -4);
-SELECT revoke_admin_role(-1, -5);
-SELECT revoke_admin_role(-2, -6);
-SELECT revoke_admin_role(-2, -7);
+CALL revoke_admin_role(-1, -3);
+CALL revoke_admin_role(-1, -4);
+CALL revoke_admin_role(-1, -5);
+CALL revoke_admin_role(-2, -6);
+CALL revoke_admin_role(-2, -7);
 
 SELECT * FROM admin_assignments
 WHERE admin_assignment_id BETWEEN -7 AND -1
@@ -57,7 +57,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 3, NULL);
 
-SELECT revoke_admin_role(-1, -1);
+CALL revoke_admin_role(-1, -1);
 SELECT * FROM admin_assignments WHERE admin_assignment_id = -1;
 
 ROLLBACK;
@@ -75,7 +75,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 2, NULL), (-2, -2, 2, NULL);
 
-SELECT revoke_admin_role(-1, -2);
+CALL revoke_admin_role(-1, -2);
 
 ROLLBACK;
 
@@ -92,7 +92,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 2, NULL), (-2, -2, 3, NULL);
 
-SELECT revoke_admin_role(-1, -2);
+CALL revoke_admin_role(-1, -2);
 
 ROLLBACK;
 
@@ -115,7 +115,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 1, -1), (-2, -2, 1, -1);
 
-SELECT revoke_admin_role(-1, -2);
+CALL revoke_admin_role(-1, -2);
 
 ROLLBACK;
 
@@ -138,7 +138,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 1, -1), (-2, -2, 1, -1);
 
-SELECT revoke_admin_role(-1, -1);
+CALL revoke_admin_role(-1, -1);
 
 ROLLBACK;
 
@@ -161,7 +161,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-2, -2, 1, -1);
 
-SELECT revoke_admin_role(-1, -2);
+CALL revoke_admin_role(-1, -2);
 
 ROLLBACK;
 
@@ -184,7 +184,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-2, -2, 1, -1);
 
-SELECT revoke_admin_role(-6, -2);
+CALL revoke_admin_role(-6, -2);
 
 ROLLBACK;
 
@@ -201,7 +201,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 3, NULL);
 
-SELECT revoke_admin_role(-1, -8);
+CALL revoke_admin_role(-1, -8);
 
 ROLLBACK;
 
@@ -224,8 +224,8 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 3, NULL), (-2, -2, 1, -1);
 
-SELECT revoke_admin_role(-1, -2);
-SELECT revoke_admin_role(-1, -2);
+CALL revoke_admin_role(-1, -2);
+CALL revoke_admin_role(-1, -2);
 
 ROLLBACK;
 
@@ -242,7 +242,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 3, NULL);
 
-SELECT revoke_admin_role(-1, NULL);
+CALL revoke_admin_role(-1, NULL);
 
 ROLLBACK;
 
@@ -265,7 +265,7 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-2, -2, 1, -1);
 
-SELECT revoke_admin_role(NULL, -2);
+CALL revoke_admin_role(NULL, -2);
 
 ROLLBACK;
 
@@ -282,6 +282,6 @@ INSERT INTO admin_assignments
 OVERRIDING SYSTEM VALUE
 VALUES (-1, -1, 2, NULL), (-2, -2, 2, NULL);
 
-SELECT revoke_admin_role(-1, -1);
+CALL revoke_admin_role(-1, -1);
 
 ROLLBACK;

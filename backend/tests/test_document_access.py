@@ -1,6 +1,6 @@
 import psycopg
 
-from conftest import SQL_SRC
+from conftest import ROLE_SQL, SQL_SRC
 
 
 def test_effective_permissions_follow_current_roles_and_superadmin_scope(role_catalog, api_headers, api):
@@ -9,7 +9,7 @@ def test_effective_permissions_follow_current_roles_and_superadmin_scope(role_ca
     system, superadmin, employee = (api_headers(actor) for actor in ("system", "super", "plain"))
     url = "/me/permissions"
     with psycopg.connect(dsn) as conn:
-        for filename in ("helpers.sql", "assignments.sql", "audit.sql"):
+        for filename in ROLE_SQL:
             conn.execute((SQL_SRC / "role_requests" / filename).read_text(encoding="utf-8-sig"))
 
     def page(headers, **params):
@@ -38,7 +38,8 @@ def test_effective_permissions_follow_current_roles_and_superadmin_scope(role_ca
 
     def effective(project, operation):
         return {"project_id": project, "document_id": permissions[project, operation]["document_id"],
-                "operation": operation}
+                "operation": operation, "document_name": "План",
+                "project_name": "Managed by project admin" if project == own else "Other project"}
 
     grant("Редактор", "edit")
     assert page(employee)["items"] == [effective(own, "edit")]

@@ -1,0 +1,16 @@
+\set ON_ERROR_STOP on
+BEGIN;
+SET LOCAL search_path = public;
+DROP FUNCTION IF EXISTS public.revoke_admin_role(bigint, bigint);
+DROP FUNCTION IF EXISTS public.delete_employee(bigint, bigint);
+DROP FUNCTION IF EXISTS public.rename_employee(bigint, bigint, text);
+DROP FUNCTION IF EXISTS public.remove_project_member(bigint, bigint, bigint);
+DROP FUNCTION IF EXISTS public.delete_project(bigint, bigint);
+DROP FUNCTION IF EXISTS public.rename_project(bigint, bigint, text);
+\ir ../administration/procedures/admins/revoke_admin_role.sql
+\ir ../administration/procedures/employees/delete_employee.sql
+\ir ../administration/procedures/employees/rename_employee.sql
+\ir ../administration/procedures/members/remove_project_member.sql
+\ir ../administration/procedures/projects/delete_project.sql
+\ir ../administration/procedures/projects/rename_project.sql
+COMMIT;

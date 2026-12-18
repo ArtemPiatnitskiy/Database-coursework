@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "keycloak-js": "^26",
+    "lucide-react": "^0.540.0"
+  },
+  "devDependencies": {
+    "vite": "^7",
+    "prettier": "^3",
+    "playwright": "^1"
+  }
+}

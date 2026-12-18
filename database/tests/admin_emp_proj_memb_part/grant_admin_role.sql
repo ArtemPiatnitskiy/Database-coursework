@@ -1,4 +1,4 @@
--- Сначала выполнить database/src/functions/admins/grant_admin_role.sql.
+-- Сначала выполнить database/src/administration/functions/admins/grant_admin_role.sql.
 -- Защитный триггер области назначения должен быть установлен отдельно.
 -- ID ролей из начального набора: 1 — project_admin, 2 — system_admin, 3 — superadmin.
 -- Каждый блок BEGIN ... ROLLBACK выполнять отдельно; после ожидаемой ошибки выполнить ROLLBACK.

@@ -1,4 +1,4 @@
--- Сначала отдельно установить database/src/queries/audit/get_admin_assignment_history.sql.
+-- Сначала отдельно установить database/src/administration/queries/audit/get_admin_assignment_history.sql.
 -- Малый учебный набор: сотрудник 1 — superadmin. Каждый блок выполнять отдельно.
 -- После ожидаемой ошибки выполнить ROLLBACK. Все тестовые строки откатываются.
 -- Identity назначений и аудита может продвинуться.

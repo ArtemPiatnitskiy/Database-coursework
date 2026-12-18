@@ -125,25 +125,40 @@ async def list_operations(conn, limit, offset, sort):
     return await fetch_page(conn, query, (), OPERATION_ORDER[sort], limit, offset)
 
 
-async def list_permissions(conn, project_id, document_id, limit, offset, sort):
+async def list_permissions(conn, project_id, document_id, role_id, limit, offset, sort):
     query = """
-        SELECT permission_id, project_id, document_id, operation_id
-        FROM v_project_permissions
-        WHERE project_id = $1 AND ($2::bigint IS NULL OR document_id = $2)
+        SELECT permission_id, project_id, document_id, document_name, operation_id, operation_name
+        FROM v_project_permissions v
+        WHERE v.project_id = $1 AND ($2::bigint IS NULL OR v.document_id = $2)
+          AND ($3::bigint IS NULL OR EXISTS (
+              SELECT 1 FROM role_permissions rp JOIN project_roles pr USING (role_id)
+              WHERE rp.permission_id = v.permission_id AND rp.role_id = $3 AND pr.project_id = $1
+          ))
     """
-    return await fetch_page(conn, query, (project_id, document_id), sort, limit, offset)
+    return await fetch_page(conn, query, (project_id, document_id, role_id), sort, limit, offset)
 
 
 async def list_roles(conn, project_id, limit, offset, sort):
-    query = """
-        SELECT pr.role_id, pr.project_id, pr.name, ARRAY(
-            SELECT rp.permission_id
-            FROM role_permissions rp
-            JOIN v_project_permissions v USING (permission_id)
-            WHERE rp.role_id = pr.role_id AND v.project_id = pr.project_id
+    page = await fetch_page(
+        conn, "SELECT role_id, project_id, name FROM project_roles WHERE project_id = $1",
+        (project_id,), ROLE_ORDER[sort], limit, offset,
+    )
+    roles = {row["role_id"]: row for row in page["items"]}
+    for role in roles.values():
+        role.update(permission_ids=[], permissions=[])
+    if roles:
+        rows = await conn.fetch(
+            """
+            SELECT rp.role_id, v.permission_id, v.project_id, v.document_id, v.document_name,
+                   v.operation_id, v.operation_name
+            FROM role_permissions rp JOIN v_project_permissions v USING (permission_id)
+            WHERE rp.role_id = ANY($1::bigint[]) AND v.project_id = $2
             ORDER BY rp.permission_id
-        ) AS permission_ids
-        FROM project_roles pr
-        WHERE pr.project_id = $1
-    """
-    return await fetch_page(conn, query, (project_id,), ROLE_ORDER[sort], limit, offset)
+            """, list(roles), project_id,
+        )
+        for row in rows:
+            permission = dict(row)
+            role = roles[permission.pop("role_id")]
+            role["permission_ids"].append(permission["permission_id"])
+            role["permissions"].append(permission)
+    return page

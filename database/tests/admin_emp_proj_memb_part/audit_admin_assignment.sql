@@ -18,7 +18,7 @@ VALUES (-101, -101, -101);
 
 SELECT grant_admin_role(2, -101, 'project_admin', -101);
 
-SELECT revoke_admin_role(1, admin_assignment_id)
+CALL revoke_admin_role(1, admin_assignment_id)
 FROM admin_assignments
 WHERE employee_id = -101 AND project_id = -101;
 
@@ -157,7 +157,7 @@ INSERT INTO project_members (member_id, employee_id, project_id) OVERRIDING SYST
 VALUES (-101, -101, -101);
 
 SELECT grant_admin_role(1, -101, 'project_admin', -101);
-SELECT revoke_admin_role(2, admin_assignment_id)
+CALL revoke_admin_role(2, admin_assignment_id)
 FROM admin_assignments
 WHERE employee_id = -101 AND project_id = -101;
 
@@ -177,7 +177,7 @@ INSERT INTO employees (employee_id, full_name) OVERRIDING SYSTEM VALUE
 VALUES (-101, 'Проверка аудита: самостоятельный отзыв');
 
 SELECT grant_admin_role(1, -101, 'superadmin');
-SELECT revoke_admin_role(-101, admin_assignment_id)
+CALL revoke_admin_role(-101, admin_assignment_id)
 FROM admin_assignments
 WHERE employee_id = -101 AND project_id IS NULL;
 

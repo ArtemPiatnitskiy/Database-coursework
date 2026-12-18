@@ -82,3 +82,28 @@ SELECT 3 + (SELECT count(*) FROM seed_admins)
 FROM seed_projects p JOIN seed_members m ON m.project_id = p.project_id AND m.position = p.member_count
 CROSS JOIN seed_period period
 WHERE p.project_id % 20 = 1;
+
+-- Прошлые назначения других участников: по одному на непустой проект
+-- и ещё по одному на пять крупнейших проектов каждого блока.
+-- Действующих администраторов и участника из предыдущего сценария не выбираем.
+INSERT INTO seed_admin_lifecycle
+WITH candidates AS (
+    SELECT m.employee_id, m.project_id,
+           row_number() OVER (PARTITION BY m.project_id ORDER BY m.position) AS candidate_number
+    FROM seed_members m JOIN seed_projects p USING (project_id)
+    CROSS JOIN seed_config config
+    WHERE config.name <> 'small' AND m.position < p.member_count
+      AND NOT EXISTS (SELECT 1 FROM seed_admins a
+                      WHERE a.employee_id = m.employee_id AND a.project_id = m.project_id)
+), selected AS (
+    SELECT *, row_number() OVER (ORDER BY project_id, candidate_number) AS n
+    FROM candidates
+    WHERE candidate_number <= CASE WHEN (project_id - 1) % 20 < 5 THEN 2 ELSE 1 END
+)
+SELECT (SELECT max(assignment_id) FROM seed_admin_lifecycle) + n,
+       employee_id, project_id, 'project_admin',
+       period.starts_at + ((n - 1) % config.years) * interval '1 year'
+           + (10 + ((n * 17) % 290)) * interval '1 day' + interval '9 hours',
+       period.starts_at + ((n - 1) % config.years) * interval '1 year'
+           + (40 + ((n * 17) % 290)) * interval '1 day' + interval '9 hours'
+FROM selected CROSS JOIN seed_period period CROSS JOIN seed_config config;
