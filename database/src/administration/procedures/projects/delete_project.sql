@@ -4,7 +4,14 @@ CREATE OR REPLACE PROCEDURE delete_project(
     p_project_id bigint
 )
 LANGUAGE plpgsql
+-- SET ограничивает действие set_config(..., true) временем вызова процедуры.
+SET app.actor_employee_id = ''
+SET app.role_assignment_basis = ''
+SET app.audit_basis = ''
+SET app.audit_maintenance = 'off'
 AS $$
+DECLARE
+    v_basis text := format('Удаление проекта №%s', p_project_id);
 BEGIN
     IF NOT EXISTS (
         SELECT 1
@@ -29,6 +36,8 @@ BEGIN
     END IF;
 
     PERFORM set_config('app.actor_employee_id', p_actor_employee_id::text, true);
+    PERFORM set_config('app.role_assignment_basis', v_basis, true);
+    PERFORM set_config('app.audit_basis', v_basis, true);
 
     DELETE FROM projects
     WHERE project_id = p_project_id;

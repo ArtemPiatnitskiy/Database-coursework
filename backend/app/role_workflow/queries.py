@@ -16,7 +16,7 @@ ASSIGNMENT_ORDER = {
 
 REQUEST_SELECT = """
     SELECT rr.request_id, pm.project_id, rr.member_id, rr.role_id, rr.status,
-           rr.submitted_at, rr.reason, rr.decided_at, rr.decided_by_employee_id,
+           rr.submitted_at, rr.updated_at, rr.cancelled_at, rr.reason, rr.decided_at, rr.decided_by_employee_id,
            rr.decided_by_name, rr.comment, pm.employee_id, e.full_name, pr.name AS role_name, p.name AS project_name
     FROM role_requests rr JOIN project_members pm USING (member_id)
     JOIN employees e ON e.employee_id = pm.employee_id
@@ -61,6 +61,16 @@ async def submit(conn, actor, body):
     return await conn.fetchval(
         "SELECT submit_role_request($1, $2, $3, $4)", actor, body.project_id, body.role_id, body.reason,
     )
+
+
+async def edit_request(conn, actor, request_id, reason):
+    await conn.execute("CALL edit_role_request($1, $2, $3)", request_id, actor, reason)
+    return await read_request(conn, request_id)
+
+
+async def cancel_request(conn, actor, request_id):
+    await conn.execute("CALL cancel_role_request($1, $2)", request_id, actor)
+    return await read_request(conn, request_id)
 
 
 async def decide(conn, actor, request_id, approve, comment):

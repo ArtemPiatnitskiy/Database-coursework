@@ -114,9 +114,11 @@ CREATE TABLE role_requests (
     request_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     member_id bigint NOT NULL,
     role_id bigint NOT NULL,
-    status varchar(8) NOT NULL DEFAULT 'pending',
+    status varchar(16) NOT NULL DEFAULT 'pending',
     submitted_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     reason varchar(2000),
+    updated_at timestamptz,
+    cancelled_at timestamptz,
     decided_at timestamptz,
     decided_by_employee_id bigint,
     decided_by_name varchar(256),
@@ -125,10 +127,19 @@ CREATE TABLE role_requests (
     CONSTRAINT role_requests_comment_not_empty CHECK (btrim(comment) <> ''),
     CONSTRAINT role_requests_decider_name_not_empty CHECK (btrim(decided_by_name) <> ''),
     CONSTRAINT role_requests_decision_fields CHECK (
-        (status = 'pending' AND decided_at IS NULL AND decided_by_employee_id IS NULL
+        (status IN ('pending', 'cancelled')
+            AND decided_at IS NULL AND decided_by_employee_id IS NULL
             AND decided_by_name IS NULL AND comment IS NULL)
         OR (status IN ('approved', 'rejected') AND decided_at IS NOT NULL
             AND decided_by_employee_id IS NOT NULL AND decided_by_name IS NOT NULL)
+    ),
+    CONSTRAINT role_requests_cancellation CHECK (
+        (status = 'cancelled') = (cancelled_at IS NOT NULL)
+    ),
+    CONSTRAINT role_requests_change_order CHECK (
+        (updated_at IS NULL OR updated_at >= submitted_at)
+        AND (cancelled_at IS NULL OR cancelled_at >= COALESCE(updated_at, submitted_at))
+        AND (decided_at IS NULL OR decided_at >= COALESCE(updated_at, submitted_at))
     ),
     CONSTRAINT role_requests_time_order CHECK (decided_at >= submitted_at),
     CONSTRAINT role_requests_member_fk FOREIGN KEY (member_id)

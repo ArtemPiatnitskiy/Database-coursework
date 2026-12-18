@@ -42,7 +42,7 @@ async def decide(conn, actor, request_id, body):
         await queries.decide(conn, actor, request_id, approve, body.comment)
     except asyncpg.RaiseError as exc:
         if exc.message == f"Заявка {request_id} уже обработана":
-            raise HTTPException(409, "Заявка уже рассмотрена") from exc
+            raise HTTPException(409, "Заявка уже рассмотрена или отменена") from exc
         if approve and re.fullmatch(r"Роль [0-9]+ уже выдана участнику проекта [0-9]+", exc.message):
             raise HTTPException(409, "Роль уже назначена") from exc
         raise

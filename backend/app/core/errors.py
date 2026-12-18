@@ -88,6 +88,8 @@ def classify_sql_error(exc: asyncpg.PostgresError) -> tuple[int, str]:
     # PostgreSQL distinguishes explicit RAISE from a database ACL failure.
     if state == "42501" and exc.server_source_function == "exec_stmt_raise":
         return 403, MESSAGES[403]
+    if state == "P1001":
+        return 409, "Заявка уже рассмотрена или отменена"
     if state == "P0002":
         return 404, MESSAGES[404]
     if state == "23505" and constraint in CONFLICTS:

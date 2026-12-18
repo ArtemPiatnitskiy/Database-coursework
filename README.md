@@ -137,7 +137,7 @@ SQL
 )
 ```
 
-Этот сценарий создаёт одного суперадминистратора. Проекты, документы и роли можно создать через Swagger. Не смешивайте его с полным [учебным набором](database/src/data/administration/README.md). В `data_projects.sql` проекты 16 и 17 имеют одинаковое имя «Архив проектов», поэтому текущая загрузка полного набора прерывается на `projects_name_unique`.
+Этот сценарий создаёт одного суперадминистратора. Проекты, документы и роли можно создать через Swagger. Не смешивайте его с полным [учебным набором](database/src/data/administration/README.md).
 
 ### 4. Запустить API, Keycloak и его отдельную PostgreSQL
 
@@ -222,7 +222,8 @@ docker compose --env-file database/.env -f database/docker-compose.yaml logs --t
 
 ## Материалы
 
-- [Схема таблиц в draw.io](docs/schema.drawio).
+- [Схема таблиц в draw.io](docs/schema.drawio) и [экспорт в PDF](docs/schema.pdf).
+- [Миграция и операции автора заявки](database/src/README.md#переход-на-отмену-и-правку-заявок).
 - [ER-диаграмма](docs/er.pdf).
 - [Соответствие ошибок SQL и HTTP](docs/sql-errors.md).
 - [Генерация трёх наборов за пять лет и малый сценарий через функции](database/tests/year_data/README.md).

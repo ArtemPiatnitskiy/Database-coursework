@@ -258,3 +258,86 @@ def test_request_lifecycle_in_lists_and_cross_project_scope(request_case, projec
     assert page(assignments, manager)["total"] == 0
     assert page(requests, manager, status="approved")["items"] == [approved]
     assert page(personal, applicant, status="approved")["items"] == [approved]
+
+
+def test_author_edits_reason_then_cancels(request_case, api_headers):
+    client, dsn, _, _, body = request_case
+    owner, manager = api_headers("plain"), api_headers("project")
+    original = client.post("/role-requests", headers=owner, json={**body, "reason": "Старый текст"}).json()
+    path = f"/role-requests/{original['request_id']}"
+    assert client.patch(path, headers=manager, json={"reason": "Чужая"}).status_code == 403
+    assert client.post(path + "/cancel", headers=manager).status_code == 403
+    for changes in ({}, {"reason": "  "}, {"reason": "x", "role_id": 8}, {"reason": "x" * 2001}):
+        assert client.patch(path, headers=owner, json=changes).status_code == 422
+    edited = client.patch(path, headers=owner, json={"reason": "Новый текст"}).json()
+    assert edited["updated_at"] and edited["reason"] == "Новый текст"
+    assert edited["submitted_at"] == original["submitted_at"]
+    assert client.patch(path, headers=owner, json={"reason": "Новый текст"}).json() == edited
+    assert client.patch(path, headers=owner, json={"reason": None}).json()["reason"] is None
+    cancelled = client.post(path + "/cancel", headers=owner).json()
+    assert cancelled["cancelled_at"] and cancelled["status"] == "cancelled"
+    assert cancelled["decided_at"] is None and cancelled["decided_by_employee_id"] is None
+    assert client.get("/me/role-requests?status=cancelled", headers=owner).json()["items"] == [cancelled]
+    assert client.get("/me/role-requests?status=pending", headers=owner).json()["total"] == 0
+    assert client.post(path + "/cancel", headers=owner).status_code == 409
+    assert client.patch(path, headers=owner, json={"reason": "Повтор"}).status_code == 409
+    assert client.post(path + "/decision", headers=manager, json={"decision": "approved"}).status_code == 409
+    assert client.post("/role-requests/999/cancel", headers=owner).status_code == 404
+    with psycopg.connect(dsn) as conn:
+        assert conn.execute("SELECT count(*) FROM role_assignments").fetchone()[0] == 0
+        conn.execute((SQL_SRC / "role_requests/views/monthly.sql").read_text())
+        stats = conn.execute("SELECT submitted_count, cancelled_count, pending_end_of_month, "
+                             "average_review_interval FROM mv_monthly_role_request_stats").fetchall()
+        assert stats == [(1, 1, 0, None)]
+
+
+@pytest.mark.parametrize("decision", ["approved", "rejected"])
+def test_author_cannot_change_reviewed_request(request_case, api_headers, decision):
+    client, _, _, _, body = request_case
+    owner, manager = api_headers("plain"), api_headers("project")
+    rid = client.post("/role-requests", headers=owner, json=body).json()["request_id"]
+    path = f"/role-requests/{rid}"
+    assert client.post(path + "/decision", headers=manager,
+                       json={"decision": decision, "comment": "Проверка"}).status_code == 200
+    assert client.post(path + "/cancel", headers=owner).status_code == 409
+    assert client.patch(path, headers=owner, json={"reason": "Поздно"}).status_code == 409
+
+
+def test_cancel_races_approval(request_case, api_headers):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    client, dsn, _, _, body = request_case
+    owner, manager = api_headers("plain"), api_headers("project")
+    rid = client.post("/role-requests", headers=owner, json=body).json()["request_id"]
+    ready = Barrier(2)
+
+    def send(action, headers, payload):
+        ready.wait(timeout=5)
+        return client.post(f"/role-requests/{rid}/{action}", headers=headers, json=payload).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        cancel = pool.submit(send, "cancel", owner, None)
+        approve = pool.submit(send, "decision", manager, {"decision": "approved"})
+        assert sorted([cancel.result(timeout=10), approve.result(timeout=10)]) == [200, 409]
+    with psycopg.connect(dsn) as conn:
+        status = conn.execute("SELECT status FROM role_requests WHERE request_id=%s", (rid,)).fetchone()[0]
+        assert status == ("cancelled" if cancel.result() == 200 else "approved")
+        count = int(status == "approved")
+        assert conn.execute("SELECT count(*) FROM role_assignments").fetchone()[0] == count
+        assert conn.execute("SELECT count(*) FROM role_assignment_audit").fetchone()[0] == count
+
+
+def test_cancellation_in_next_month_keeps_submission(request_case, api_headers):
+    client, dsn, _, _, body = request_case
+    owner = api_headers("plain")
+    rid = client.post("/role-requests", headers=owner, json=body).json()["request_id"]
+    with psycopg.connect(dsn) as conn:
+        conn.execute("UPDATE role_requests SET submitted_at = "
+                     "date_trunc('month', now(), 'Europe/Moscow') - interval '1 day' WHERE request_id=%s", (rid,))
+    assert client.post(f"/role-requests/{rid}/cancel", headers=owner).status_code == 200
+    with psycopg.connect(dsn) as conn:
+        conn.execute((SQL_SRC / "role_requests/views/monthly.sql").read_text())
+        stats = conn.execute("SELECT submitted_count, cancelled_count, pending_end_of_month, "
+                             "average_review_interval FROM mv_monthly_role_request_stats ORDER BY month_start")
+        assert stats.fetchall() == [(1, 0, 1, None), (0, 1, 0, None)]

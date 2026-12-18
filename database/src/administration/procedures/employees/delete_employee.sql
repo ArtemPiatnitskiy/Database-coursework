@@ -4,8 +4,12 @@ CREATE OR REPLACE PROCEDURE delete_employee(
     p_employee_id bigint
 )
 LANGUAGE plpgsql
+-- SET ограничивает действие set_config(..., true) временем вызова процедуры.
+SET app.actor_employee_id = ''
+SET app.role_assignment_basis = ''
 AS $$
 DECLARE
+    v_basis text := format('Удаление сотрудника №%s', p_employee_id);
     v_actor_role text;
 BEGIN
     SELECT r.code INTO v_actor_role
@@ -41,6 +45,7 @@ BEGIN
     END IF;
 
     PERFORM set_config('app.actor_employee_id', p_actor_employee_id::text, true);
+    PERFORM set_config('app.role_assignment_basis', v_basis, true);
 
     DELETE FROM employees
     WHERE employee_id = p_employee_id;

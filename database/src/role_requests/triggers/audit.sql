@@ -10,7 +10,7 @@ AS $$
         v_actor_text text;
         v_submitted_at timestamptz;
         v_decided_at timestamptz;
-        v_status varchar(8);
+        v_status role_requests.status%TYPE;
         v_comment text;
 
         v_basis text;
@@ -173,3 +173,20 @@ CREATE OR REPLACE TRIGGER trg_role_assignment_revoke_audit
 AFTER DELETE ON role_assignments
 FOR EACH ROW
 EXECUTE FUNCTION audit_role_assignment_revoke();
+
+-- При каскаде от сотрудника или проекта участие ещё доступно только до его удаления.
+-- Обычный AFTER DELETE на назначениях запишет каждый отзыв ровно один раз.
+CREATE OR REPLACE FUNCTION revoke_roles_before_member_delete()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM role_assignments WHERE member_id = OLD.member_id;
+    RETURN OLD;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER trg_revoke_roles_before_member_delete
+BEFORE DELETE ON project_members
+FOR EACH ROW
+EXECUTE FUNCTION revoke_roles_before_member_delete();

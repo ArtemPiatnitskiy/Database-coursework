@@ -98,11 +98,7 @@
         <mxCell id="overview_projects__name" parent="overview_projects" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" value="" vertex="1">
           <mxGeometry height="32" width="620" y="102" as="geometry" />
         </mxCell>
-<<<<<<< Updated upstream
-        <mxCell id="overview_projects__name_c0" connectable="0" parent="overview_projects__name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" value="" vertex="1">
-=======
-        <mxCell id="overview_projects__name_c0" connectable="0" parent="overview_projects__name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" value="UQ" vertex="1">
->>>>>>> Stashed changes
+        <mxCell id="overview_projects__name_c0" connectable="0" parent="overview_projects__name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" value="UK1" vertex="1">
           <mxGeometry height="32" width="110" as="geometry" />
         </mxCell>
         <mxCell id="overview_projects__name_c1" connectable="0" parent="overview_projects__name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="name" vertex="1">
@@ -244,11 +240,7 @@
           <mxGeometry height="74" width="620" y="134" as="geometry" />
         </mxCell>
         <mxCell id="overview_admin_roles" parent="1" style="group;" value="" vertex="1">
-<<<<<<< Updated upstream
-          <mxGeometry height="222.0" width="620" x="80" y="700" as="geometry" />
-=======
           <mxGeometry height="190" width="620" x="80" y="700" as="geometry" />
->>>>>>> Stashed changes
         </mxCell>
         <mxCell id="overview_admin_roles_head" parent="overview_admin_roles" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF1D6;strokeColor=#AEBECC;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#94611B;align=left;spacingLeft=12;" value="admin_roles / Административные роли" vertex="1">
           <mxGeometry height="44" width="620" as="geometry" />
@@ -295,28 +287,8 @@
         <mxCell id="overview_admin_roles__code_c3" connectable="0" parent="overview_admin_roles__code" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="NN" vertex="1">
           <mxGeometry height="32" width="85" x="535" as="geometry" />
         </mxCell>
-<<<<<<< Updated upstream
-        <mxCell id="overview_admin_roles__scope" parent="overview_admin_roles" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" value="" vertex="1">
-          <mxGeometry height="32" width="620" y="134" as="geometry" />
-        </mxCell>
-        <mxCell id="overview_admin_roles__scope_c0" connectable="0" parent="overview_admin_roles__scope" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#94611B;fillColor=none;strokeColor=none;" value="" vertex="1">
-          <mxGeometry height="32" width="110" as="geometry" />
-        </mxCell>
-        <mxCell id="overview_admin_roles__scope_c1" connectable="0" parent="overview_admin_roles__scope" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="scope" vertex="1">
-          <mxGeometry height="32" width="280" x="110" as="geometry" />
-        </mxCell>
-        <mxCell id="overview_admin_roles__scope_c2" connectable="0" parent="overview_admin_roles__scope" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="varchar(7)" vertex="1">
-          <mxGeometry height="32" width="145" x="390" as="geometry" />
-        </mxCell>
-        <mxCell id="overview_admin_roles__scope_c3" connectable="0" parent="overview_admin_roles__scope" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="NN" vertex="1">
-          <mxGeometry height="32" width="85" x="535" as="geometry" />
-        </mxCell>
-        <mxCell id="overview_admin_roles_foot" connectable="0" parent="overview_admin_roles" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="UK1: UNIQUE (code)&#10;Фиксированные коды: project_admin, system_admin, superadmin." vertex="1">
-          <mxGeometry height="56" width="620" y="166" as="geometry" />
-=======
         <mxCell id="overview_admin_roles_foot" connectable="0" parent="overview_admin_roles" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="UK1: UNIQUE (code)&#10;Фиксированные коды: project_admin, system_admin, superadmin." vertex="1">
           <mxGeometry height="56" width="620" y="134" as="geometry" />
->>>>>>> Stashed changes
         </mxCell>
         <mxCell id="overview_project_members" parent="1" style="group;" value="" vertex="1">
           <mxGeometry height="204.0" width="620" x="1080" y="240" as="geometry" />
@@ -610,7 +582,7 @@
           <mxGeometry height="74" width="620" y="230" as="geometry" />
         </mxCell>
         <mxCell id="overview_role_requests" parent="1" style="group;" value="" vertex="1">
-          <mxGeometry height="482.0" width="620" x="1080" y="1220" as="geometry" />
+          <mxGeometry height="546" width="620" x="1080" y="1220" as="geometry" />
         </mxCell>
         <mxCell id="overview_role_requests_head" parent="overview_role_requests" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FCE3ED;strokeColor=#AEBECC;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#A44169;align=left;spacingLeft=12;" value="role_requests / Заявки" vertex="1">
           <mxGeometry height="44" width="620" as="geometry" />
@@ -681,7 +653,7 @@
         <mxCell id="overview_role_requests__status_c1" connectable="0" parent="overview_role_requests__status" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="status" vertex="1">
           <mxGeometry height="32" width="280" x="110" as="geometry" />
         </mxCell>
-        <mxCell id="overview_role_requests__status_c2" connectable="0" parent="overview_role_requests__status" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="varchar(8)" vertex="1">
+        <mxCell id="overview_role_requests__status_c2" connectable="0" parent="overview_role_requests__status" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="varchar(16)" vertex="1">
           <mxGeometry height="32" width="145" x="390" as="geometry" />
         </mxCell>
         <mxCell id="overview_role_requests__status_c3" connectable="0" parent="overview_role_requests__status" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="NN" vertex="1">
@@ -777,8 +749,38 @@
         <mxCell id="overview_role_requests__comment_c3" connectable="0" parent="overview_role_requests__comment" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="NULL" vertex="1">
           <mxGeometry height="32" width="85" x="535" as="geometry" />
         </mxCell>
-        <mxCell id="overview_role_requests_foot" connectable="0" parent="overview_role_requests" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="status: pending, approved, rejected. decided_by_employee_id — исторический ID, без&#10;FK.&#10;CHECK: btrim(reason) &lt;&gt; ''; btrim(comment) &lt;&gt; '';&#10;btrim(decided_by_name) &lt;&gt; ''" vertex="1">
-          <mxGeometry height="92" width="620" y="390" as="geometry" />
+        <mxCell id="overview_role_requests__updated_at" parent="overview_role_requests" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" value="" vertex="1">
+          <mxGeometry height="32" width="620" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__updated_at_c0" connectable="0" parent="overview_role_requests__updated_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#A44169;fillColor=none;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="32" width="110" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__updated_at_c1" connectable="0" parent="overview_role_requests__updated_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="updated_at" vertex="1">
+          <mxGeometry height="32" width="280" x="110" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__updated_at_c2" connectable="0" parent="overview_role_requests__updated_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="timestamptz" vertex="1">
+          <mxGeometry height="32" width="145" x="390" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__updated_at_c3" connectable="0" parent="overview_role_requests__updated_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="NULL" vertex="1">
+          <mxGeometry height="32" width="85" x="535" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__cancelled_at" parent="overview_role_requests" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" value="" vertex="1">
+          <mxGeometry height="32" width="620" y="422" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__cancelled_at_c0" connectable="0" parent="overview_role_requests__cancelled_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#A44169;fillColor=none;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="32" width="110" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__cancelled_at_c1" connectable="0" parent="overview_role_requests__cancelled_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="cancelled_at" vertex="1">
+          <mxGeometry height="32" width="280" x="110" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__cancelled_at_c2" connectable="0" parent="overview_role_requests__cancelled_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="timestamptz" vertex="1">
+          <mxGeometry height="32" width="145" x="390" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests__cancelled_at_c3" connectable="0" parent="overview_role_requests__cancelled_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" value="NULL" vertex="1">
+          <mxGeometry height="32" width="85" x="535" as="geometry" />
+        </mxCell>
+        <mxCell id="overview_role_requests_foot" connectable="0" parent="overview_role_requests" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="Статусы — pending, approved, rejected, cancelled.&#10;updated_at — последняя правка обоснования. cancelled_at — отмена.&#10;Только approved и rejected содержат решение администратора.&#10;decided_by_employee_id хранится без внешнего ключа." vertex="1">
+          <mxGeometry height="92" width="620" y="454" as="geometry" />
         </mxCell>
         <mxCell id="overview_role_permissions" parent="1" style="group;" value="" vertex="1">
           <mxGeometry height="172.0" width="620" x="2080" y="1830" as="geometry" />
@@ -1098,7 +1100,7 @@
         <mxCell id="overview_employees_foot" parent="overview_employees" connectable="0" vertex="1" value="CHECK: btrim(full_name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
           <mxGeometry y="134" width="620" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="overview_projects_foot" parent="overview_projects" connectable="0" vertex="1" value="CHECK: btrim(name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
+        <mxCell id="overview_projects_foot" parent="overview_projects" connectable="0" vertex="1" value="UK1  UNIQUE (name)" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
           <mxGeometry y="134" width="620" height="38" as="geometry" />
         </mxCell>
         <mxCell id="overview_documents_foot" parent="overview_documents" connectable="0" vertex="1" value="CHECK: btrim(name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
@@ -1619,11 +1621,7 @@
         <mxCell id="members_projects__name" value="" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" parent="members_projects" vertex="1">
           <mxGeometry x="0" y="102" width="620" height="32" as="geometry" />
         </mxCell>
-<<<<<<< Updated upstream
-        <mxCell id="members_projects__name_c0" value="" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="members_projects__name" vertex="1" connectable="0">
-=======
-        <mxCell id="members_projects__name_c0" value="UQ" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="members_projects__name" vertex="1" connectable="0">
->>>>>>> Stashed changes
+        <mxCell id="members_projects__name_c0" value="UK1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="members_projects__name" vertex="1" connectable="0">
           <mxGeometry x="0" y="0" width="110" height="32" as="geometry" />
         </mxCell>
         <mxCell id="members_projects__name_c1" value="name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="members_projects__name" vertex="1" connectable="0">
@@ -1636,11 +1634,7 @@
           <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
         </mxCell>
         <mxCell id="members_admin_roles" value="" style="group;" parent="1" vertex="1">
-<<<<<<< Updated upstream
-          <mxGeometry x="80" y="740" width="620" height="222.0" as="geometry" />
-=======
           <mxGeometry x="80" y="740" width="620" height="190" as="geometry" />
->>>>>>> Stashed changes
         </mxCell>
         <mxCell id="members_admin_roles_head" value="admin_roles / Административные роли" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF1D6;strokeColor=#AEBECC;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#94611B;align=left;spacingLeft=12;" parent="members_admin_roles" vertex="1">
           <mxGeometry x="0" y="0" width="620" height="44" as="geometry" />
@@ -1687,28 +1681,8 @@
         <mxCell id="members_admin_roles__code_c3" value="NN" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="members_admin_roles__code" vertex="1" connectable="0">
           <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
         </mxCell>
-<<<<<<< Updated upstream
-        <mxCell id="members_admin_roles__scope" value="" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" parent="members_admin_roles" vertex="1">
-          <mxGeometry x="0" y="134" width="620" height="32" as="geometry" />
-        </mxCell>
-        <mxCell id="members_admin_roles__scope_c0" value="" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#94611B;fillColor=none;strokeColor=none;" parent="members_admin_roles__scope" vertex="1" connectable="0">
-          <mxGeometry x="0" y="0" width="110" height="32" as="geometry" />
-        </mxCell>
-        <mxCell id="members_admin_roles__scope_c1" value="scope" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="members_admin_roles__scope" vertex="1" connectable="0">
-          <mxGeometry x="110" y="0" width="280" height="32" as="geometry" />
-        </mxCell>
-        <mxCell id="members_admin_roles__scope_c2" value="varchar(7)" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="members_admin_roles__scope" vertex="1" connectable="0">
-          <mxGeometry x="390" y="0" width="145" height="32" as="geometry" />
-        </mxCell>
-        <mxCell id="members_admin_roles__scope_c3" value="NN" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="members_admin_roles__scope" vertex="1" connectable="0">
-          <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
-        </mxCell>
-        <mxCell id="members_admin_roles_foot" value="UK1: UNIQUE (code)&#10;Фиксированные коды: project_admin, system_admin, superadmin." style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" parent="members_admin_roles" vertex="1" connectable="0">
-          <mxGeometry x="0" y="166" width="620" height="56" as="geometry" />
-=======
         <mxCell id="members_admin_roles_foot" value="UK1: UNIQUE (code)&#10;Фиксированные коды: project_admin, system_admin, superadmin." style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" parent="members_admin_roles" vertex="1" connectable="0">
           <mxGeometry x="0" y="134" width="620" height="56" as="geometry" />
->>>>>>> Stashed changes
         </mxCell>
         <mxCell id="members_project_members" value="" style="group;" parent="1" vertex="1">
           <mxGeometry x="1080" y="240" width="620" height="204.0" as="geometry" />
@@ -1934,7 +1908,7 @@
         <mxCell id="members_employees_foot" parent="members_employees" connectable="0" vertex="1" value="CHECK: btrim(full_name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
           <mxGeometry y="134" width="620" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="members_projects_foot" parent="members_projects" connectable="0" vertex="1" value="CHECK: btrim(name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
+        <mxCell id="members_projects_foot" parent="members_projects" connectable="0" vertex="1" value="UK1  UNIQUE (name)" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
           <mxGeometry y="134" width="620" height="38" as="geometry" />
         </mxCell>
       </root>
@@ -1990,11 +1964,7 @@
         <mxCell id="permissions_projects__name" value="" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" parent="permissions_projects" vertex="1">
           <mxGeometry x="0" y="102" width="620" height="32" as="geometry" />
         </mxCell>
-<<<<<<< Updated upstream
-        <mxCell id="permissions_projects__name_c0" value="" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="permissions_projects__name" vertex="1" connectable="0">
-=======
-        <mxCell id="permissions_projects__name_c0" value="UQ" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="permissions_projects__name" vertex="1" connectable="0">
->>>>>>> Stashed changes
+        <mxCell id="permissions_projects__name_c0" value="UK1" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#285A9F;fillColor=none;strokeColor=none;" parent="permissions_projects__name" vertex="1" connectable="0">
           <mxGeometry x="0" y="0" width="110" height="32" as="geometry" />
         </mxCell>
         <mxCell id="permissions_projects__name_c1" value="name" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="permissions_projects__name" vertex="1" connectable="0">
@@ -2374,7 +2344,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="permissions_projects_foot" parent="permissions_projects" connectable="0" vertex="1" value="CHECK: btrim(name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
+        <mxCell id="permissions_projects_foot" parent="permissions_projects" connectable="0" vertex="1" value="UK1  UNIQUE (name)" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
           <mxGeometry y="134" width="620" height="38" as="geometry" />
         </mxCell>
         <mxCell id="permissions_documents_foot" parent="permissions_documents" connectable="0" vertex="1" value="CHECK: btrim(name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
@@ -2530,7 +2500,7 @@
           <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
         </mxCell>
         <mxCell id="requests_role_requests" value="" style="group;" parent="1" vertex="1">
-          <mxGeometry x="80" y="800" width="620" height="482.0" as="geometry" />
+          <mxGeometry x="80" y="800" width="620" height="546" as="geometry" />
         </mxCell>
         <mxCell id="requests_role_requests_head" value="role_requests / Заявки" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FCE3ED;strokeColor=#AEBECC;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#A44169;align=left;spacingLeft=12;" parent="requests_role_requests" vertex="1">
           <mxGeometry x="0" y="0" width="620" height="44" as="geometry" />
@@ -2601,7 +2571,7 @@
         <mxCell id="requests_role_requests__status_c1" value="status" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__status" vertex="1" connectable="0">
           <mxGeometry x="110" y="0" width="280" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="requests_role_requests__status_c2" value="varchar(8)" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__status" vertex="1" connectable="0">
+        <mxCell id="requests_role_requests__status_c2" value="varchar(16)" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__status" vertex="1" connectable="0">
           <mxGeometry x="390" y="0" width="145" height="32" as="geometry" />
         </mxCell>
         <mxCell id="requests_role_requests__status_c3" value="NN" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__status" vertex="1" connectable="0">
@@ -2697,8 +2667,38 @@
         <mxCell id="requests_role_requests__comment_c3" value="NULL" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__comment" vertex="1" connectable="0">
           <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="requests_role_requests_foot" value="status: pending, approved, rejected. decided_by_employee_id — исторический ID, без&#10;FK.&#10;CHECK: btrim(reason) &lt;&gt; ''; btrim(comment) &lt;&gt; '';&#10;btrim(decided_by_name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" parent="requests_role_requests" vertex="1" connectable="0">
-          <mxGeometry x="0" y="390" width="620" height="92" as="geometry" />
+        <mxCell id="requests_role_requests__updated_at" value="" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" parent="requests_role_requests" vertex="1">
+          <mxGeometry x="0" y="390" width="620" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__updated_at_c0" value="" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#A44169;fillColor=none;strokeColor=none;" parent="requests_role_requests__updated_at" vertex="1" connectable="0">
+          <mxGeometry x="0" y="0" width="110" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__updated_at_c1" value="updated_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__updated_at" vertex="1" connectable="0">
+          <mxGeometry x="110" y="0" width="280" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__updated_at_c2" value="timestamptz" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__updated_at" vertex="1" connectable="0">
+          <mxGeometry x="390" y="0" width="145" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__updated_at_c3" value="NULL" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__updated_at" vertex="1" connectable="0">
+          <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__cancelled_at" value="" style="rounded=0;html=0;fillColor=#FFFFFF;strokeColor=#CAD5E0;" parent="requests_role_requests" vertex="1">
+          <mxGeometry x="0" y="422" width="620" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__cancelled_at_c0" value="" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#A44169;fillColor=none;strokeColor=none;" parent="requests_role_requests__cancelled_at" vertex="1" connectable="0">
+          <mxGeometry x="0" y="0" width="110" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__cancelled_at_c1" value="cancelled_at" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__cancelled_at" vertex="1" connectable="0">
+          <mxGeometry x="110" y="0" width="280" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__cancelled_at_c2" value="timestamptz" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Consolas;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__cancelled_at" vertex="1" connectable="0">
+          <mxGeometry x="390" y="0" width="145" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests__cancelled_at_c3" value="NULL" style="text;html=0;whiteSpace=nowrap;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#24364B;fillColor=none;strokeColor=none;" parent="requests_role_requests__cancelled_at" vertex="1" connectable="0">
+          <mxGeometry x="535" y="0" width="85" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="requests_role_requests_foot" value="Статусы — pending, approved, rejected, cancelled.&#10;updated_at — последняя правка обоснования. cancelled_at — отмена.&#10;Только approved и rejected содержат решение администратора.&#10;decided_by_employee_id хранится без внешнего ключа." style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" parent="requests_role_requests" vertex="1" connectable="0">
+          <mxGeometry x="0" y="454" width="620" height="92" as="geometry" />
         </mxCell>
         <mxCell id="requests_role_assignments" value="" style="group;" parent="1" vertex="1">
           <mxGeometry x="1080" y="800" width="620" height="322.0" as="geometry" />
@@ -2853,7 +2853,7 @@
         <mxCell id="requests_project_roles_foot" parent="requests_project_roles" connectable="0" vertex="1" value="CHECK: btrim(name) &lt;&gt; ''" style="rounded=0;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=10;fontFamily=Arial;fontSize=13;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;">
           <mxGeometry y="166" width="620" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="requests_deletion_note" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="СУЩЕСТВУЮЩАЯ ПОЛИТИКА УДАЛЕНИЯ&#10;&#10;role_assignments.source_request_id ссылается на role_requests с ON DELETE CASCADE: удаление заявки удаляет текущее назначение. Эта политика сохранена и требует отдельного решения.&#10;&#10;Исторический basis_request_id в журнале не имеет FK: удаление заявки не удаляет событие и его текстовое основание." vertex="1">
+        <mxCell id="requests_deletion_note" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="ПРАВКА И ОТМЕНА ЗАЯВКИ&#10;&#10;Только автор может изменить reason или отменить свою заявку в статусе pending. Время submitted_at и место в очереди сохраняются.&#10;&#10;Отмена сохраняет строку со статусом cancelled. Решение и назначение роли не создаются.&#10;&#10;При удалении участия или роли по-прежнему действует ON DELETE CASCADE." vertex="1">
           <mxGeometry height="260" width="620" x="2080" y="1080" as="geometry" />
         </mxCell>
       </root>
@@ -3287,11 +3287,7 @@
         <mxCell id="history_subject_1" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="СОСТАВ РАЗРЕШЕНИЙ РОЛИ&#10;&#10;Событие — добавление (grant) либо удаление (revoke) связи роли с разрешением на конкретный документ и операцию.&#10;&#10;Создание пары документ–операция в permissions само по себе сюда не записывается.&#10;&#10;Разрешение задано парой document_id + operation_id. Это исторические ID без FK; permission_id не дублируется. Пара сохраняется даже после удаления строки permissions.&#10;&#10;Проект в событии отдельно не хранится. Совпадение проектов роли и документа проверяет будущая серверная логика." vertex="1">
           <mxGeometry height="340" width="620" x="1080" y="860" as="geometry" />
         </mxCell>
-<<<<<<< Updated upstream
-        <mxCell id="history_subject_2" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="АДМИНИСТРАТИВНЫЕ ПОЛНОМОЧИЯ&#10;&#10;Событие — выдача либо отзыв полномочия сотруднику. admin_role_code допускает только project_admin, system_admin, superadmin.&#10;&#10;Для project_admin project_id обязателен. Для system_admin и superadmin project_id равен NULL.&#10;&#10;Код однозначно задаёт область; admin_role_id и scope не сохраняются повторно. Основание назначения процессом не предусмотрено; поля basis нет.&#10;&#10;Отдельного FK на сотрудника, проект или справочник нет." vertex="1">
-=======
         <mxCell id="history_subject_2" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="АДМИНИСТРАТИВНЫЕ ПОЛНОМОЧИЯ&#10;&#10;Событие — выдача либо отзыв полномочия сотруднику. admin_role_code допускает только project_admin, system_admin, superadmin.&#10;&#10;Для project_admin project_id обязателен. Для system_admin и superadmin project_id равен NULL.&#10;&#10;Код однозначно задаёт область; admin_role_id не сохраняется повторно. Основание назначения процессом не предусмотрено; поля basis нет.&#10;&#10;Отдельного FK на сотрудника, проект или справочник нет." vertex="1">
->>>>>>> Stashed changes
           <mxGeometry height="340" width="620" x="2080" y="860" as="geometry" />
         </mxCell>
         <mxCell id="history_write_rules" parent="1" style="rounded=1;arcSize=6;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=18;fontFamily=Arial;fontSize=15;fontColor=#52677E;fillColor=#F8FAFC;strokeColor=#CAD5E0;" value="БУДУЩЕЕ ЗАПОЛНЕНИЕ АУДИТА&#10;&#10;Изменение и событие — одна транзакция. До удаления копируются исторические ID и предусмотренное основание. Каскадный отзыв фиксируется с исходным инициатором; причина сохраняется в basis для проектных назначений и изменений состава роли. Автор берётся из доверенного контекста приложения после аутентификации. При каскадном отзыве автором остаётся сотрудник, инициировавший изменение. Клиент не может произвольно выбирать автора.&#10;&#10;Функции, триггеры, проверка согласованности исторических полей и защита журналов от UPDATE/DELETE пока не реализованы." vertex="1">

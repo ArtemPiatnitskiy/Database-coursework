@@ -5,8 +5,12 @@ CREATE OR REPLACE PROCEDURE remove_project_member(
     p_member_id bigint
 )
 LANGUAGE plpgsql
+-- SET ограничивает действие set_config(..., true) временем вызова процедуры.
+SET app.actor_employee_id = ''
+SET app.role_assignment_basis = ''
 AS $$
 DECLARE
+    v_basis text := format('Исключение участника №%s из проекта №%s', p_member_id, p_project_id);
     v_employee_id bigint;
     v_global_admin boolean;
 BEGIN
@@ -54,6 +58,7 @@ BEGIN
     END IF;
 
     PERFORM set_config('app.actor_employee_id', p_actor_employee_id::text, true);
+    PERFORM set_config('app.role_assignment_basis', v_basis, true);
 
     DELETE FROM project_members
     WHERE member_id = p_member_id

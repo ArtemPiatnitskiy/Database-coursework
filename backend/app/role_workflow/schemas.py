@@ -8,7 +8,11 @@ from ..core.schemas import ID, Input, RequestText
 Decision = Literal["approved", "rejected"]
 
 
-RequestStatus = Literal["pending", "approved", "rejected"]
+RequestStatus = Literal["pending", "approved", "rejected", "cancelled"]
+
+
+class EditRequestInput(Input):
+    reason: RequestText | None
 
 
 class RoleRequestInput(Input):
@@ -49,6 +53,8 @@ class RoleRequest(MemberRole):
     role_id: ID
     status: RequestStatus
     submitted_at: AwareDatetime
+    updated_at: AwareDatetime | None
+    cancelled_at: AwareDatetime | None
     reason: str | None
     decided_at: AwareDatetime | None
     decided_by_employee_id: ID | None

@@ -108,6 +108,31 @@ export default function Request({ row: r, manage, close, done }) {
   useEffect(() => {
     ref.current.showModal();
   }, []);
+  const [mode, setMode] = useState("view");
+  const [reason, setReason] = useState(r.reason ?? "");
+  const ownPending = !manage && r.status === "pending";
+  function changeMode(next) {
+    setReason(r.reason ?? "");
+    setError("");
+    setMode(next);
+  }
+  async function saveOwnRequest() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const path = "/role-requests/" + r.request_id;
+      if (mode === "cancel") {
+        await api(path + "/cancel", "POST");
+        done("cancelled");
+      } else {
+        await api(path, "PATCH", { reason: reason.trim() || null });
+        done("edited");
+      }
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
+    }
+  }
   const review = manage && r.status === "pending";
   async function decide(decision) {
     if (busy) return;
@@ -185,7 +210,19 @@ export default function Request({ row: r, manage, close, done }) {
         </dd>
         <dt>Обоснование</dt>
         <dd>{r.reason || "Не указано"}</dd>
-        {r.status !== "pending" && (
+        {r.updated_at && (
+          <>
+            <dt>Изменена</dt>
+            <dd>{new Date(r.updated_at).toLocaleString("ru-RU")}</dd>
+          </>
+        )}
+        {r.cancelled_at && (
+          <>
+            <dt>Отменена</dt>
+            <dd>{new Date(r.cancelled_at).toLocaleString("ru-RU")}</dd>
+          </>
+        )}
+        {(r.status === "approved" || r.status === "rejected") && (
           <>
             <dt>Рассмотрел</dt>
             <dd>
@@ -198,6 +235,23 @@ export default function Request({ row: r, manage, close, done }) {
           </>
         )}
       </dl>
+      {ownPending && mode === "edit" && (
+        <label>
+          Новое обоснование
+          <textarea
+            autoFocus
+            rows={3}
+            maxLength={2000}
+            value={reason}
+            disabled={busy}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <span>Очистите поле, чтобы убрать обоснование. Место в очереди сохранится.</span>
+        </label>
+      )}
+      {ownPending && mode === "cancel" && (
+        <p role="alert">Отменить заявку? Она останется в истории. Для получения роли потребуется новая заявка.</p>
+      )}
       {review && (
         <label>
           Комментарий к решению
@@ -218,9 +272,24 @@ export default function Request({ row: r, manage, close, done }) {
       )}
       {error && <p role="alert">{error}</p>}
       <footer>
-        <button disabled={busy} onClick={close}>
-          {review ? "Отмена" : "Закрыть"}
+        <button disabled={busy} onClick={mode === "view" ? close : () => changeMode("view")}>
+          {mode !== "view" ? "Назад" : review ? "Отмена" : "Закрыть"}
         </button>
+        {ownPending && mode === "view" && (
+          <>
+            <button className="red" onClick={() => changeMode("cancel")}>Отменить заявку</button>
+            <button className="primary" onClick={() => changeMode("edit")}>Изменить обоснование</button>
+          </>
+        )}
+        {ownPending && mode !== "view" && (
+          <button
+            className={mode === "cancel" ? "red" : "primary"}
+            disabled={busy || (mode === "edit" && (reason.trim() || null) === r.reason)}
+            onClick={saveOwnRequest}
+          >
+            {mode === "cancel" ? "Подтвердить отмену" : "Сохранить"}
+          </button>
+        )}
         {review && (
           <>
             <button

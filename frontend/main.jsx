@@ -165,7 +165,7 @@ function Picker({ path, k, pick }) {
 function Field({ k, value, change, filter = false, superuser, read }) {
   const choices =
     k === "action" ? ["grant", "revoke"] : k === "status"
-      ? ["pending", "approved", "rejected"]
+      ? ["pending", "approved", "rejected", "cancelled"]
       : k === "admin_role"
         ? superuser
           ? ["project_admin", "system_admin", "superadmin"]
@@ -983,9 +983,12 @@ function List({ id, project, global, superuser, choose, update, refresh }) {
             tell(
               "Заявка №" +
                 request.request_id +
-                (decision === "approved"
-                  ? " одобрена. Роль выдана."
-                  : " отклонена."),
+                {
+                  approved: " одобрена. Роль выдана.",
+                  rejected: " отклонена.",
+                  edited: " обновлена.",
+                  cancelled: " отменена.",
+                }[decision],
             );
             load();
           }}

@@ -21,7 +21,14 @@ WITH request_events AS (
     FROM role_requests AS rr
     JOIN project_members AS pm
     USING (member_id)
-    WHERE rr.status <> 'pending'
+    WHERE rr.status IN ('approved', 'rejected')
+
+    UNION ALL
+
+    SELECT rr.request_id, pm.project_id, rr.cancelled_at, 'cancelled', NULL::interval
+    FROM role_requests AS rr
+    JOIN project_members AS pm USING (member_id)
+    WHERE rr.status = 'cancelled'
 ),
 monthly_stats AS (
     SELECT
@@ -33,6 +40,7 @@ monthly_stats AS (
         )::date AS month_start,
         COUNT(*) FILTER (WHERE event_type = 'approved') AS approved_count,
         COUNT(*) FILTER (WHERE event_type = 'rejected') AS rejected_count,
+        COUNT(*) FILTER (WHERE event_type = 'cancelled') AS cancelled_count,
         AVG(review_interval) AS average_review_interval
     FROM request_events AS re
     GROUP BY project_id, month_start
@@ -63,6 +71,7 @@ complete_monthly_stats AS (
         COALESCE(ms.submitted_count, 0) AS submitted_count,
         COALESCE(ms.approved_count, 0) AS approved_count,
         COALESCE(ms.rejected_count, 0) AS rejected_count,
+        COALESCE(ms.cancelled_count, 0) AS cancelled_count,
         ms.average_review_interval
     FROM project_months AS pm
     LEFT JOIN monthly_stats AS ms
@@ -74,7 +83,8 @@ SELECT
     ms.submitted_count,
     ms.approved_count,
     ms.rejected_count,
-    SUM(submitted_count - (approved_count + rejected_count))
+    ms.cancelled_count,
+    SUM(submitted_count - approved_count - rejected_count - cancelled_count)
     OVER (
         PARTITION BY project_id
         ORDER BY month_start

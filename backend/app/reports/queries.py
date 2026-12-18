@@ -40,7 +40,7 @@ ROLE_REPORTS = {
         SELECT a.* FROM v_pending_role_requests a WHERE a.project_id=$1
     ''', 'a.submitted_at, a.request_id'),
     "monthly": ('''
-        SELECT month_start, submitted_count, approved_count, rejected_count,
+        SELECT month_start, submitted_count, approved_count, rejected_count, cancelled_count,
                pending_end_of_month, extract(epoch FROM average_review_interval) AS average_seconds
         FROM mv_monthly_role_request_stats a WHERE a.project_id=$1
     ''', 'month_start DESC'),
@@ -53,7 +53,7 @@ ROLE_REPORTS = {
                        OVER (PARTITION BY pm.project_id)) AS average_seconds
             FROM role_requests rr JOIN project_members pm USING(member_id)
             JOIN employees e USING(employee_id) JOIN project_roles r ON r.role_id=rr.role_id
-            WHERE pm.project_id=$1 AND rr.status <> 'pending'
+            WHERE pm.project_id=$1 AND rr.status IN ('approved', 'rejected')
               AND ($2::timestamptz IS NULL OR rr.decided_at >= $2)
               AND ($3::timestamptz IS NULL OR rr.decided_at < $3)
         ) reviewed WHERE review_seconds > average_seconds

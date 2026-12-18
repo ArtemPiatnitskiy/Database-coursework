@@ -6,7 +6,7 @@ CREATE OR REPLACE PROCEDURE reject_role_request(
 LANGUAGE plpgsql
 AS $$
     DECLARE
-        v_status varchar(8);
+        v_status role_requests.status%TYPE;
         v_member_project_id bigint;
         v_role_project_id bigint;
         v_actor_name varchar(256);
@@ -77,7 +77,7 @@ CREATE OR REPLACE PROCEDURE approve_role_request(
 LANGUAGE plpgsql
 AS $$
     DECLARE
-        v_status varchar(8);
+        v_status role_requests.status%TYPE;
         v_member_project_id bigint;
         v_role_request_member_id bigint;
         v_role_request_role_id bigint;
@@ -160,3 +160,69 @@ AS $$
     end;
 $$;
 
+
+-- Обе операции заявителя блокируют ту же строку, что approve и reject.
+CREATE OR REPLACE PROCEDURE lock_own_pending_request(
+    p_request_id bigint,
+    p_actor_employee_id bigint
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_owner bigint;
+    v_status role_requests.status%TYPE;
+BEGIN
+    SELECT pm.employee_id, rr.status
+    INTO STRICT v_owner, v_status
+    FROM role_requests AS rr
+    JOIN project_members AS pm USING (member_id)
+    WHERE rr.request_id = p_request_id
+    FOR UPDATE OF rr;
+
+    IF v_owner IS DISTINCT FROM p_actor_employee_id THEN
+        RAISE EXCEPTION 'Изменять заявку может только её автор'
+            USING ERRCODE = '42501';
+    END IF;
+    IF v_status <> 'pending' THEN
+        RAISE EXCEPTION 'Заявка уже рассмотрена или отменена'
+            USING ERRCODE = 'P1001';
+    END IF;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE cancel_role_request(
+    p_request_id bigint,
+    p_actor_employee_id bigint
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    CALL lock_own_pending_request(p_request_id, p_actor_employee_id);
+
+    UPDATE role_requests
+    SET status = 'cancelled', cancelled_at = clock_timestamp()
+    WHERE request_id = p_request_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE edit_role_request(
+    p_request_id bigint,
+    p_actor_employee_id bigint,
+    p_reason text
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    CALL lock_own_pending_request(p_request_id, p_actor_employee_id);
+
+    -- Как при подаче, NULL означает отсутствие необязательного обоснования.
+    IF p_reason ~ '^[[:space:]]*$' OR char_length(p_reason) > 2000 THEN
+        RAISE EXCEPTION 'Обоснование должно содержать от 1 до 2000 символов'
+            USING ERRCODE = '22023';
+    END IF;
+
+    UPDATE role_requests
+    SET reason = p_reason, updated_at = clock_timestamp()
+    WHERE request_id = p_request_id AND reason IS DISTINCT FROM p_reason;
+END;
+$$;

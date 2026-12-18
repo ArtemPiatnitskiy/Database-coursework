@@ -9,7 +9,7 @@ WITH reviewed_requests AS (
     FROM role_requests AS rr
     JOIN project_members AS pm
     USING (member_id)
-    WHERE status <> 'pending' AND
+    WHERE status IN ('approved', 'rejected') AND
         decided_at >= :'date_from'::timestamptz AND decided_at < :'date_to'::timestamptz
 )
 SELECT
