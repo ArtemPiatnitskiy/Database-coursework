@@ -57,8 +57,7 @@ UPDATE admin_assignments a SET assigned_at = s.issued_at
 FROM seed_admin_lifecycle s WHERE s.assignment_id = a.admin_assignment_id;
 
 UPDATE admin_assignment_audit a
-SET changed_at = CASE WHEN a.action = 'grant' THEN s.issued_at ELSE s.revoked_at END,
-    assignment_state = jsonb_set(a.assignment_state, '{assigned_at}', to_jsonb(s.issued_at))
+SET changed_at = CASE WHEN a.action = 'grant' THEN s.issued_at ELSE s.revoked_at END
 FROM seed_admin_lifecycle s WHERE s.assignment_id = a.admin_assignment_id;
 
 ANALYZE;

@@ -203,7 +203,6 @@ CREATE TABLE admin_assignment_audit (
     project_id bigint,
     admin_assignment_id bigint,
     actor_name varchar(256),
-    assignment_state jsonb,
     CONSTRAINT admin_assignment_audit_action CHECK (action IN ('grant', 'revoke')),
     CONSTRAINT admin_assignment_audit_project CHECK (
         (admin_role_code = 'project_admin' AND project_id IS NOT NULL)

@@ -8,7 +8,6 @@ DECLARE
     v_assignment admin_assignments%ROWTYPE;
     v_action text;
     v_admin_role_code text;
-    v_assignment_state jsonb;
 BEGIN
     v_actor_employee_id :=
         NULLIF(current_setting('app.actor_employee_id', true), '')::bigint;
@@ -31,19 +30,14 @@ BEGIN
 
     SELECT full_name INTO v_actor_name
     FROM employees WHERE employee_id = v_actor_employee_id;
-    v_assignment_state := to_jsonb(v_assignment) || jsonb_build_object(
-        'admin_role', v_admin_role_code,
-        'employee_name', (SELECT full_name FROM employees WHERE employee_id = v_assignment.employee_id),
-        'project_name', (SELECT name FROM projects WHERE project_id = v_assignment.project_id)
-    );
 
     INSERT INTO admin_assignment_audit (
         actor_employee_id, action, employee_id, admin_role_code, project_id,
-        admin_assignment_id, actor_name, assignment_state
+        admin_assignment_id, actor_name
     )
     VALUES (
         v_actor_employee_id, v_action, v_assignment.employee_id, v_admin_role_code, v_assignment.project_id,
-        v_assignment.admin_assignment_id, v_actor_name, v_assignment_state
+        v_assignment.admin_assignment_id, v_actor_name
     );
 
     RETURN NULL;
