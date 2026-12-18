@@ -1,0 +1,70 @@
+DROP MATERIALIZED VIEW IF EXISTS mv_project_monthly_permission_churn;
+
+CREATE MATERIALIZED VIEW mv_project_monthly_permission_churn AS
+WITH audit_with_project AS (
+    SELECT
+        date_trunc('month', a.changed_at AT TIME ZONE 'Europe/Moscow')::date AS month_start,
+        coalesce(pr.project_id, d.project_id) AS project_id,
+        a.action,
+        a.role_id,
+        a.document_id,
+        a.actor_employee_id
+    FROM role_permission_audit a
+    LEFT JOIN project_roles pr ON pr.role_id = a.role_id
+    LEFT JOIN documents d ON d.document_id = a.document_id
+    WHERE coalesce(pr.project_id, d.project_id) IS NOT NULL
+),
+bounds AS (
+    SELECT
+        coalesce(
+            min(month_start),
+            date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow')::date
+        ) AS min_month,
+        coalesce(
+            max(month_start),
+            date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow')::date
+        ) AS max_month
+    FROM audit_with_project
+),
+months AS (
+    SELECT gs::date AS month_start
+    FROM bounds b
+    CROSS JOIN LATERAL generate_series(b.min_month, b.max_month, interval '1 month') AS gs
+),
+monthly_agg AS (
+    SELECT
+        project_id,
+        month_start,
+        count(*) AS total_events,
+        count(*) FILTER (WHERE action = 'grant') AS grant_count,
+        count(*) FILTER (WHERE action = 'revoke') AS revoke_count,
+        count(DISTINCT role_id) AS touched_roles,
+        count(DISTINCT document_id) AS touched_documents,
+        count(DISTINCT actor_employee_id) AS active_actors
+    FROM audit_with_project
+    GROUP BY project_id, month_start
+)
+SELECT
+    p.project_id,
+    p.name AS project_name,
+    m.month_start,
+    coalesce(ma.total_events, 0) AS total_events,
+    coalesce(ma.grant_count, 0) AS grant_count,
+    coalesce(ma.revoke_count, 0) AS revoke_count,
+    coalesce(ma.touched_roles, 0) AS touched_roles,
+    coalesce(ma.touched_documents, 0) AS touched_documents,
+    coalesce(ma.active_actors, 0) AS active_actors,
+    coalesce(ma.total_events, 0) - lag(coalesce(ma.total_events, 0)) OVER (
+        PARTITION BY p.project_id
+        ORDER BY m.month_start
+    ) AS events_mom_delta
+FROM projects p
+CROSS JOIN months m
+LEFT JOIN monthly_agg ma
+    ON ma.project_id = p.project_id
+   AND ma.month_start = m.month_start
+WITH DATA;
+SELECT *
+FROM mv_project_monthly_permission_churn
+WHERE project_id = 1
+ORDER BY month_start;

@@ -1,0 +1,53 @@
+{
+  "realm": "access-control",
+  "users": [
+    {
+      "username": "superadmin",
+      "enabled": true,
+      "attributes": {
+        "employee_id": [
+          "1"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${FINAL_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "manager",
+      "enabled": true,
+      "attributes": {
+        "employee_id": [
+          "4"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${FINAL_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "employee",
+      "enabled": true,
+      "attributes": {
+        "employee_id": [
+          "25"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${FINAL_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

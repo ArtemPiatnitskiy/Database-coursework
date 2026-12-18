@@ -1,0 +1,6 @@
+\ir procedures/check_text.sql
+\ir functions/helpers.sql
+\ir functions/submit_role_request.sql
+\ir procedures/requests.sql
+\ir procedures/assignments.sql
+\ir triggers/audit.sql

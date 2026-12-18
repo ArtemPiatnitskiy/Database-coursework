@@ -1,0 +1,33 @@
+services:
+  stress-id:
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: start-dev --import-realm
+    environment:
+      KC_HOSTNAME: http://127.0.0.1:8181
+    ports: ["127.0.0.1:8181:8080"]
+    volumes:
+      - identity:/opt/keycloak/data
+      - ../.stress/access-control-realm.json:/opt/keycloak/data/import/access-control-realm.json:ro
+  stress-api:
+    build: ../backend
+
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${APP_DATABASE:?Choose APP_DATABASE in database/.env}
+      APP_HOST: 0.0.0.0
+      KEYCLOAK_ISSUER: http://127.0.0.1:8181/realms/access-control
+      KEYCLOAK_JWKS_URL: http://stress-id:8080/realms/access-control/protocol/openid-connect/certs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      stress-id:
+        condition: service_started
+    ports: ["127.0.0.1:8111:8000"]
+  frontend:
+    build: ../frontend
+    depends_on: [stress-api]
+    ports: ["127.0.0.1:5174:80"]
+volumes:
+
+  identity:
+
+
