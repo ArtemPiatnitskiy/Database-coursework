@@ -90,6 +90,8 @@ RETURNING employee_id;
 | 5 | `functions/01_access_functions.sql`, `functions/02_validation_trigger.sql`, `functions/03_audit.sql`, `functions/04_change_role_permission.sql` |
 | 6 | В `role_requests/` последовательно `helpers.sql`, `requests.sql`, `assignments.sql`, `audit.sql` |
 
+Для отчётов о ролях после шага 6 выполните файлы из [views/roles](database/src/views/roles/), затем [indexes/roles.sql](database/src/indexes/roles.sql) один раз. После импорта новых данных обновите [месячную статистику](database/src/maintenance/refresh_monthly.sql). [Примеры запросов и параметры](database/src/queries.sql) запускаются через `psql -f` с указанием файла.
+
 На Windows для отдельного файла доступна команда PowerShell `./scripts/dev-db.ps1 -Action run -File database/src/migrations/schema.sql`. Скрипты удаления и нагрузочные наборы в установку не входят.
 
 #### Через Bash в Linux, macOS или WSL
@@ -119,7 +121,8 @@ SQL
   for file in database/src/{functions,queries,triggers}/*/*.sql \
               database/src/views/view{1,2}.sql \
               database/src/functions/0*.sql \
-              database/src/role_requests/{helpers,requests,assignments,audit}.sql
+              database/src/role_requests/{helpers,requests,assignments,audit}.sql \
+              database/src/views/roles/*.sql database/src/indexes/roles.sql
   do
     echo "$file"
     run_sql < "$file"
@@ -215,3 +218,20 @@ docker compose --env-file database/.env -f database/docker-compose.yaml logs --t
 - [Соответствие ошибок SQL и HTTP](docs/sql-errors.md).
 - [Генерация трёх наборов за пять лет и малый сценарий через функции](database/tests/year_data/README.md).
 - [Техническое задание](docs/Техническое_задание_итоговый_курсовой_проект.pdf).
+
+## Проверка индексов на отдельной базе
+
+Из корня проекта с запущенным PostgreSQL в Docker и Python 3 выполните
+
+```sh
+python3 database/tests/role_indexes/run.py setup role_bench_demo
+python3 database/tests/role_indexes/run.py measure role_bench_demo
+python3 database/tests/role_indexes/run.py trial role_bench_demo
+```
+
+Команда `setup` создаёт новую базу и загружает профиль `stress` за 2022–2026 годы.
+Для другого контейнера задайте переменную `PG_CONTAINER`.
+Команда `measure` проверяет операции, снимает планы, создаёт индексы и повторяет замеры.
+В `tmp/role_bench_demo/` сохраняются планы, размеры, сводка и результаты pgbench.
+Команда `trial` временно добавляет покрывающий индекс и откатывает его создание.
+Для нового сравнения выберите новое имя базы. Существующие базы сохраняются.
