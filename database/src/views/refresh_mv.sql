@@ -1,0 +1,1 @@
+REFRESH MATERIALIZED VIEW CONCURRENTLY mv_project_monthly_permission_churn;
