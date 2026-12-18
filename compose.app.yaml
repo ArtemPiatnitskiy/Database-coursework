@@ -1,0 +1,23 @@
+name: final_test
+services:
+  app:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    build:
+      context: .
+      dockerfile: Dockerfile.final
+    environment:
+      APP_HOST: 0.0.0.0
+      WEB_ROOT: dist
+      DATABASE_URL: postgresql://coursework:${FINAL_DB_PASSWORD:?Set FINAL_DB_PASSWORD}@postgres:5432/coursework
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/access-control/protocol/openid-connect/certs
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/')"]
+      interval: 5s
+      timeout: 4s
+      retries: 30

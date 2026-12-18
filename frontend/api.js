@@ -9,7 +9,8 @@ export async function api(path, method = "GET", body, signal) {
     await auth.updateToken(30).catch(() => {
       throw Error("Сеанс завершён. Войдите снова.");
     });
-  const res = await fetch("/api" + path, {
+  const base = import.meta.env.VITE_API_BASE ?? "/api";
+  const res = await fetch(base + path, {
     signal,
     method,
     headers: {

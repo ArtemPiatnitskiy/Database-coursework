@@ -7,6 +7,7 @@ import jwt
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from app.administration.routes import router as administration_router
@@ -62,6 +63,8 @@ app.include_router(reports_router)
 
 
 if __name__ == "__main__":
+    if os.getenv("WEB_ROOT"):
+        app.mount("/", StaticFiles(directory=os.environ["WEB_ROOT"], html=True))
     uvicorn.run(
         app,
         host=os.getenv("APP_HOST", "127.0.0.1"),
