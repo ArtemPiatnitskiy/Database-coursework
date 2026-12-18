@@ -3,7 +3,6 @@ SELECT
     ra.assignment_id,
     pm.employee_id,
     ra.role_id,
-    ra.source_request_id,
     e.full_name,
     pm.project_id,
     p.name AS project_name,
